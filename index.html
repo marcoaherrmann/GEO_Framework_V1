@@ -203,6 +203,8 @@
     nav.side .navnum { flex-basis: auto; }
   }
   @media (max-width: 720px) {
+    /* iOS Safari zoomt beim Antippen in Felder mit Schrift unter 16px hinein – auf dem Handy daher 16px */
+    textarea, input, select { font-size: 16px !important; }
     .bar .wrap { gap: 0.35rem 0.4rem; }
     .bar .spacer { flex-basis: 100%; height: 0; }
     .bar button { padding: 0.28rem 0.5rem; font-size: 0.78rem; }

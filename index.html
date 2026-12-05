@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="de">
-<head>
+<!-- GEO-Framework Expertenbewertung | Version V3 -->
+<html lang="de"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -148,6 +149,44 @@
   .toast.show { opacity: 1; }
   footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 2rem; }
 
+
+  /* ---------- V2: 3D-Buttons ---------- */
+  .opts { gap: 0.55rem 0.45rem; padding-bottom: 5px; }
+  .ivcat { gap: 0.55rem 0.45rem; }
+  .opt { border: 1px solid #8f9ba7; border-radius: 8px; font-weight: 600; background: linear-gradient(#ffffff, #dfe4ea);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 0 #939eaa, 0 6px 8px rgba(0,0,0,0.22); transition: transform .08s, box-shadow .08s; }
+  .opt:hover { border-color: #5f6d7a; background: linear-gradient(#ffffff, #eaf0f6); }
+  .opt:active, .opt[aria-pressed="true"] { transform: translateY(3px); }
+  .opt:active { box-shadow: 0 1px 0 #939eaa, inset 0 2px 4px rgba(0,0,0,0.25); }
+  .opt:focus-visible { outline: 3px solid #0b2f5b; outline-offset: 2px; }
+  .opt[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.35); box-shadow: inset 0 3px 6px rgba(0,0,0,0.38), 0 1px 0 rgba(0,0,0,0.45); }
+  .opt[aria-pressed="true"].ok { background: linear-gradient(#256b43, #2e7d4f 45%, #36915c); border-color: #1b5232; }
+  .opt[aria-pressed="true"].part { background: linear-gradient(#9c6619, #b7791f 45%, #cc8a28); border-color: #7d5112; }
+  .opt[aria-pressed="true"].no { background: linear-gradient(#992f2f, #b23b3b 45%, #c94a4a); border-color: #7a2424; }
+  .opt[aria-pressed="true"].na { background: linear-gradient(#585e69, #6b7280 45%, #7d8492); border-color: #444a54; }
+
+  /* ---------- V2: Kapitelleiste links ---------- */
+  .layout { grid-template-columns: 270px minmax(0, 1fr); }
+  nav.side a { align-items: center; gap: 0.45rem; }
+  nav.side .navnum { flex: 0 0 1.5rem; }
+  nav.side .navcount { padding-top: 0; }
+  nav.side a.active, nav.side a.active:hover { background: #0b2f5b; border-color: #0b2f5b; color: #fff; }
+  nav.side a.active .navnum, nav.side a.active .navcount { color: #fff; }
+  .ico { flex: none; width: 30px; height: 30px; padding: 4px; border-radius: 7px; background: #0b2f5b; color: #fff; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  nav.side a.active .ico { background: #fff; color: #0b2f5b; }
+
+  /* ---------- V2: Überschriften ---------- */
+  section.area > h2 { display: flex; align-items: center; gap: 0.75rem; background: #0b2f5b; color: #fff; padding: 0.7rem 1rem; border-radius: var(--radius); margin: 0 0 0.8rem; line-height: 1.3; }
+  section.area > h2 .ico { width: 40px; height: 40px; padding: 6px; background: #fff; color: #0b2f5b; }
+  h3.sub { color: #0b2f5b; background: #cfdeeb; border-left: 6px solid #0b2f5b; border-radius: 6px; padding: 0.45rem 0.8rem; }
+  .card-head { background: var(--accent); color: #fff; align-items: center; }
+  body:not(.interview) .card-head { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  .card-head .num, .card-head .cat-short { color: #fff; }
+  .cat-short { border-left-color: rgba(255,255,255,0.45); }
+  .cat-title { display: flex; align-items: center; gap: 0.7rem; }
+  .cat-title .ico { width: 38px; height: 38px; padding: 5px; background: #fff; color: #0b2f5b; }
+  .panel h2 { background: #0b2f5b; color: #fff; padding: 0.55rem 0.85rem; border-radius: 7px; margin-bottom: 0.7rem; }
+
   @media (max-width: 1180px) {
     .card-head { grid-template-columns: 2rem 200px minmax(0, 1fr); column-gap: 0.9rem; }
     .mhead, .mrow { grid-template-columns: 150px minmax(0, 1fr) 280px; column-gap: 0.9rem; }
@@ -168,7 +207,7 @@
     .bar .spacer { flex-basis: 100%; height: 0; }
     .bar button { padding: 0.28rem 0.5rem; font-size: 0.78rem; }
     /* Handy: Titel und Kopieren (steht unten auf der Seite) ausblenden, Laden und Speichern bleiben */
-    .bar strong.ex-only, .bar .ex-only[data-act="copy"] { display: none !important; }
+    .bar strong.ex-only, .bar .ex-only[data-act="copy"], .bar .ex-only[data-act="pdf"] { display: none !important; }
     .mhead { display: none; }
     .card-head { grid-template-columns: 2rem 1fr; row-gap: 0.3rem; }
     body:not(.interview) .cat-title { grid-column: 2; }
@@ -178,12 +217,37 @@
     .card-foot { padding-left: 1.2rem; }
     h1 { font-size: 1.55rem; }
   }
+  /* ---------- V3: Hilfe-Flyout ---------- */
+  .nowrap { white-space: nowrap; }
+  .m-name.has-help { cursor: help; justify-self: start; }
+  .m-name.has-help:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+  button.help { display: inline-flex; vertical-align: middle; padding: 2px; margin: -3px 0; border: 0; background: transparent; color: var(--accent); border-radius: 50%; cursor: help; }
+  button.help[aria-expanded="true"] { background: #0b2f5b; color: #fff; }
+  .help-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.800; stroke-linecap: round; }
+  #flyout { position: fixed; z-index: 9; background: #fff; border: 2px solid #0b2f5b; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.9rem; line-height: 1.5; box-shadow: 0 10px 28px rgba(0,0,0,0.25); }
+  #flyout[hidden] { display: none; }
+  #flyout > strong { color: #0b2f5b; }
+  #flyout p { margin: 0.25rem 0 0; }
+
+  /* ---------- V2: PDF-Bericht ---------- */
+  #bericht { display: none; }
+  @page { size: A4; margin: 16mm 15mm 18mm; @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 9pt Arial; color: #5d6875; } }
   @media print {
-    nav.side, .bar, .panel, .opts, .card-foot, .mhead { display: none !important; }
-    .layout { display: block; }
-    .mrow { grid-template-columns: 175px 1fr; }
-    .card { break-inside: avoid; }
-    body { background: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 10pt; line-height: 1.4; }
+    body > :not(#bericht) { display: none !important; }
+    #bericht { display: block; }
+    #bericht h1 { color: #1f5f8b; font-size: 18pt; margin: 0 0 4px; }
+    #bericht h2 { color: #fff; background: #1f5f8b; font-size: 12pt; padding: 5px 9px; margin: 18px 0 10px; break-after: avoid; }
+    #bericht h3 { font-size: 11pt; margin: 14px 0 5px; break-after: avoid; }
+    #bericht .kopf { break-inside: avoid; }
+    #bericht table { width: 100%; border-collapse: collapse; }
+    #bericht th, #bericht td { border: 1px solid #c5ced6; padding: 4px 7px; text-align: left; vertical-align: top; }
+    #bericht th { background: #e9eff4; }
+    #bericht .erg { width: 105px; text-align: center; font-weight: 600; }
+    #bericht tr { break-inside: avoid; }
+    #bericht .frage { font-weight: 600; margin: 7px 0 2px; break-after: avoid; }
+    #bericht .antw { border-left: 3px solid #1f5f8b; padding: 2px 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 </style>
 </head>
@@ -199,8 +263,9 @@
     <span class="spacer"></span>
     <button type="button" class="ex-only" data-act="upload">Zwischenstand laden</button>
     <button type="button" class="ex-only" data-act="copy">Antworten kopieren</button>
+    <button type="button" class="ex-only" data-act="pdf">Als PDF speichern</button>
     <button type="button" class="ex-only primary" data-act="download">Antworten speichern</button>
-    <input type="file" id="exFile" accept=".txt,.md,text/plain" hidden>
+    <input type="file" id="exFile" accept=".txt,.md,text/plain" hidden="">
     <button type="button" class="iv-only" id="btnImport">Vorab laden</button>
     <button type="button" class="iv-only" data-act="copy">Kopieren</button>
     <button type="button" class="iv-only" id="btnMd">Markdown</button>
@@ -275,6 +340,7 @@
     <button type="button" value="yes" class="primary" id="dlgYes">Ja, ersetzen</button>
   </div>
 </dialog>
+<div id="bericht"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -772,6 +838,82 @@ const AREAS = [
   "note": "Diese Faktoren liegen außerhalb der Studiengangsseite. Die Literatur zeigt einen Zusammenhang mit der Sichtbarkeit, es handelt sich aber nicht um Maßnahmen auf der Seite selbst."
  }
 ];
+const VERSION = "V3";
+/* ---------- Symbole: 27 Kategorien (aus GEO-Interview V7) und 7 Kapitel ---------- */
+const ICONS=['<path d="M4 23a12 12 0 1 1 24 0M16 23l6-8"/><circle cx="16" cy="23" r="2"/>',
+'<rect x="3" y="6" width="26" height="20" rx="2"/><path d="M3 12h26M7 9h10"/>',
+'<circle cx="9" cy="10" r="4"/><path d="M12 13l3 3M18 8h10M18 13h7M4 21h24M4 26h18"/>',
+'<path d="M4 8h24M9 16h19M14 24h14"/>',
+'<rect x="4" y="4" width="24" height="7" rx="2"/><rect x="4" y="15" width="10" height="13" rx="2"/><rect x="18" y="15" width="10" height="13" rx="2"/>',
+'<path d="M11 9l-7 7 7 7M21 9l7 7-7 7M18 7l-4 18"/>',
+'<path d="M11 5c-5 0-1 9-7 11 6 2 2 11 7 11M21 5c5 0 1 9 7 11-6 2-2 11-7 11"/><circle cx="16" cy="16" r="2.5"/>',
+'<rect x="4" y="4" width="24" height="18" rx="2"/><path d="M7 19l6-7 5 5 3-3 4 5M5 28h22"/><circle cx="21" cy="10" r="2"/>',
+'<rect x="4" y="6" width="24" height="22" rx="2"/><path d="M4 12h24M10 3v6M22 3v6M21 18a6 6 0 1 0 1 5M21 15v4h-4"/>',
+'<circle cx="16" cy="7" r="4"/><circle cx="7" cy="24" r="4"/><circle cx="25" cy="24" r="4"/><path d="M14 11l-5 9M18 11l5 9M11 24h10"/>',
+'<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/>',
+'<circle cx="10" cy="16" r="6"/><path d="M16 16h13M24 16v6M29 16v4"/>',
+'<circle cx="16" cy="16" r="8"/><path d="M16 3v8M16 21v8M3 16h8M21 16h8"/>',
+'<path d="M16 4l12 6-12 6-12-6zM4 16l12 6 12-6M4 22l12 6 12-6"/>',
+'<circle cx="16" cy="13" r="10"/><path d="M10 21l-3 8 6-2 3 3 3-3 6 2-3-8"/><text x="16" y="21" font-size="20" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">”</text>',
+'<path d="M16 8C12 5 7 5 4 7v19c3-2 8-2 12 1 4-3 9-3 12-1V7c-3-2-8-2-12 1v19M21 6v10l2-2 2 2V6"/>',
+'<path d="M4 28h24M8 28V18M16 28V6M24 28V13"/>',
+'<path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7zM11 16l4 4 7-8"/>',
+'<path d="M18 2L9 15h6l-2 8 10-13h-6zM4 27h24M8 31h16"/>',
+'<path d="M4 5h24v18H15l-7 6v-6H4z"/><text x="16" y="19" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">?</text>',
+'<path d="M3 28h8v-7h8v-7h8M17 7h11M24 3l4 4-4 4"/>',
+'<path d="M5 13v7h5l14 7V6l-14 7zM10 20l2 8h4l-2-7M28 13v7"/>',
+'<circle cx="9" cy="18" r="6"/><circle cx="23" cy="18" r="6"/><path d="M15 17q1-2 2 0M3 17l3-9M29 17l-3-9"/>',
+'<path d="M3 9q6-6 13 0t13 0M3 17q6-6 13 0t13 0M3 25q6-6 13 0t13 0"/>',
+'<rect x="5" y="3" width="22" height="26" rx="2"/><path d="M10 3v26"/><text x="19" y="20" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">Aa</text>',
+'<text x="8" y="15" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">a</text><text x="23" y="13" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">B</text><text x="11" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">ç</text><text x="23" y="28" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">Z</text>',
+'<circle cx="13" cy="19" r="10"/><path d="M3 19h20M13 9c-6 6-6 14 0 20 6-6 6-14 0-20M30 3l-8 8M22 5v6h6"/>'];
+const AREA_ICONS = {
+  b1: '<circle cx="16" cy="16" r="5"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M7 7l3.500 3.500M21.500 21.500L25 25M25 7l-3.500 3.500M10.500 21.500L7 25"/>',
+  b2: '<rect x="11" y="3" width="10" height="8" rx="1"/><rect x="3" y="21" width="10" height="8" rx="1"/><rect x="19" y="21" width="10" height="8" rx="1"/><path d="M16 11v5M8 21v-5h16v5"/>',
+  b3a: '<circle cx="13" cy="13" r="9"/><path d="M20 20l9 9M9 13l3 3 5-6"/>',
+  b3b: '<path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7zM11 16l4 4 7-8"/>',
+  b3c: '<path d="M4 5h24v18H15l-7 6v-6H4zM10 11h12M10 17h8"/>',
+  b3d: '<path d="M5 27l2-8L22 4l6 6-15 15zM19 7l6 6M5 27h22"/>',
+  b4: '<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c-8 7-8 17 0 24 8-7 8-17 0-24"/>'
+};
+function svg(inner) {
+  const t = document.createElement("template");
+  t.innerHTML = '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">' + inner + '</svg>';
+  return t.content.firstChild;
+}
+
+/* ---------- Hilfetexte nur dort, wo sie über die Optimierungsmöglichkeit hinaus etwas erklären: nur „Was ist gemeint?“ (Grundlage: Thesis Kap. 2.1.1, Anhang A2.4, Kap. 4.3, Anhang A4). Bewusst ohne Beispiele, damit Leitfrage 2 nicht vorweggenommen wird. ---------- */
+const HELP = {
+  1: ["Crawler sind Programme, die das Web automatisch nach Seiten durchsuchen. In der Datei robots.txt legt eine Website fest, welche Crawler auf ihre Inhalte zugreifen dürfen. Für die Suche in ChatGPT ist das der „OAI-SearchBot“.", null, "Ist derselbe Inhalt unter mehreren Adressen (URLs) erreichbar, wird im Quelltext eine davon als maßgebliche, „kanonische“ Adresse angegeben. Die Varianten werden so zu einer Seite zusammengeführt."],
+  2: ["Der Seitentitel steht im Kopfbereich des Quelltexts im Element <title> und fasst das Thema der Seite knapp zusammen. Er ist nicht dasselbe wie die sichtbare Hauptüberschrift (H1) im Inhaltsbereich."],
+  3: ["Die Meta Description ist eine knappe Zusammenfassung der Seite im Kopfbereich des Quelltexts. Auf der Seite selbst ist sie nicht sichtbar; gedacht ist sie für die Darstellung in Suchergebnissen."],
+  4: ["HTML kennt Überschriftenebenen von H1 bis H6. Gemeint ist eine Hauptüberschrift (H1) und darunter eine logisch gestufte Gliederung in Abschnitte (H2) und Unterabschnitte (H3). Die 3–5 Ebenen sind eine Empfehlung aus einer Studie; die rund 11 Überschriften sind der in einer anderen Studie beobachtete Durchschnitt besonders häufig genutzter Seiten, kein Sollwert.", null],
+  5: [null, null, null, "Einzelne wichtige Textstellen werden hervorgehoben, im Quelltext etwa mit dem Element <strong>. Die 5–10 % sind eine Empfehlung aus einer Studie: Hervorgehoben wird nur ein kleiner Teil des Textes, bevorzugt an Satzanfängen und Abschnittsgrenzen.", null],
+  6: ["HTML-Elemente wie <header> (Kopfbereich), <nav> (Navigation), <main> (Hauptinhalt), <article> (eigenständiger Inhalt), <section> (Abschnitt) und <footer> (Fußbereich) kennzeichnen im Quelltext, welche Aufgabe ein Bereich der Seite hat. Für Besucher sind sie unsichtbar. Die 7 sind der in einer Studie beobachtete Durchschnitt, kein Sollwert.", "Eine Definitionsliste ist ein HTML-Element (<dl>), das jeweils einer Bezeichnung (<dt>) einen Wert oder eine Beschreibung (<dd>) zuordnet. Gemeint ist, Faktenangaben als solche Paare aus Bezeichnung und Wert auszuzeichnen."],
+  7: ["Strukturierte Daten sind zusätzliche, maschinenlesbare Angaben im Quelltext, die Besucher nicht sehen. Sie beschreiben nach dem standardisierten Vokabular schema.org, worum es auf der Seite geht, etwa die Organisation und ihr Angebot. JSON-LD ist die Schreibweise dafür. datePublished und dateModified sind Veröffentlichungs- und Änderungsdatum, breadcrumb ist der Navigationspfad zur Seite, ein FAQ-Schema kennzeichnet einen Frage-Antwort-Bereich."],
+  8: ["Das Attribut „alt“ eines Bildes nimmt einen beschreibenden Ersatztext auf. Screenreader lesen ihn Menschen vor, die das Bild nicht sehen können."],
+  9: ["Die Seite zeigt sichtbar an, wann sie zuletzt aktualisiert wurde. Im Quelltext steht das Datum zusätzlich maschinenlesbar, etwa im Element <time> (Attribut datetime) oder in strukturierten Daten.", null],
+  10: [null, "Der Ankertext ist der sichtbare, anklickbare Text eines Links. Beschreibend heißt, dass er erkennen lässt, wohin der Link führt."],
+  11: [null, null],
+  12: [null, null],
+  13: [null],
+  14: ["Das Thema wird mit allen wesentlichen Aspekten, Unterthemen und dem nötigen Zusammenhang auf der Seite selbst behandelt, sodass es verständlich ist, ohne weitere Seiten aufrufen zu müssen. Die rund 1.943 Wörter sind der in einer Studie beobachtete Durchschnitt besonders häufig genutzter Seiten, kein Sollwert.", null, null],
+  15: [null, null, "Die Seite selbst nennt positive Bewertungen, Bewertungszahlen oder eine hohe Zufriedenheit. Gemeint sind Angaben auf der eigenen Seite, im Unterschied zu Bewertungen auf fremden Plattformen (Kategorie 27)."],
+  16: ["Sachaussagen werden durch Quellenangaben belegt und dadurch überprüfbar, möglichst mit Primärquellen im Text und in einem Quellenverzeichnis. Gemeint ist die Glaubwürdigkeit der Belege, nicht eine bestimmte Anzahl von Verweisen.", null],
+  17: ["Allgemeine Aussagen werden durch Zahlen, Kennzahlen oder Prozentwerte ersetzt oder ergänzt. Gemeint sind relevante, überprüfbare Angaben, nicht eine bestimmte Dichte von Zahlen."],
+  18: [null, null],
+  19: ["Die Seite beginnt mit einer kurzen Zusammenfassung zu Gegenstand, Zweck und Hauptnutzen; die 2–3 Sätze sind eine Empfehlung aus einer Studie. „Umgekehrte Pyramide“ bedeutet: das Wichtigste zuerst, Einzelheiten danach. Das gilt für die sichtbare Seite und für die Reihenfolge im Quelltext."],
+  20: ["Inhalte werden als ausdrückliche Fragen mit direkten Antworten dargestellt, etwa in einem Bereich mit häufig gestellten Fragen (FAQ). Die Frage steht als Zwischenüberschrift, die Antwort als kurzer Absatz darunter. Die Grenze von 60 Wörtern je Antwort ist eine Empfehlung aus einer Studie."],
+  21: [null],
+  22: [null, null, null],
+  23: [null, null, null],
+  24: [null, null],
+  25: [null],
+  26: [null],
+  27: [null, null, "Backlinks sind Links von externen Webseiten auf die eigene; verweisende Domains sind die verschiedenen Websites, von denen sie stammen. Als Dofollow gilt jeder Link, der nicht als „nofollow“, „ugc“ oder „sponsored“ gekennzeichnet ist.", "Gemeint ist, wie häufig die Institution in themenrelevanten Online-Communities wie Reddit erwähnt wird, verteilt über mehrere Subreddits (thematische Unterforen), sowie authentische Erfahrungsberichte."]
+};
+/* null = kein Hilfetext: die Optimierungsmöglichkeit ist ohne Erklärung verständlich */
+
 const RATINGS = [
   { k: "ok", label: "übertragbar" },
   { k: "part", label: "teilweise" },
@@ -872,9 +1014,10 @@ function build() {
   AREAS.forEach(area => {
     nav.append(el("li", null, el("a", { href: "#" + area.id, "data-target": area.id },
       el("span", { class: "navnum" }, area.nav),
+      svg(AREA_ICONS[area.id]),
       el("span", { class: "navtitle" }, area.title.replace("Inhalt: ", "")),
       el("span", { class: "navcount", "data-count": area.id }))));
-    const sec = el("section", { class: "area", id: area.id }, el("h2", null, area.nav + "  " + area.title));
+    const sec = el("section", { class: "area", id: area.id }, el("h2", null, svg(AREA_ICONS[area.id]), el("span", null, area.nav + "  " + area.title)));
     if (area.note) sec.append(el("p", { class: "area-note" }, area.note));
     area.groups.forEach(g => {
       if (g.title) sec.append(el("h3", { class: "sub" }, g.title));
@@ -894,10 +1037,11 @@ function build() {
       el("h2", null, "Weitere Anmerkungen und Antworten senden"),
       el("p", null, "Fehlen aus Ihrer Sicht wichtige Merkmale oder Rahmenbedingungen? (optional)"), fin,
       el("div", { class: "row" }, el("label", { class: "inline" }, "Name", nameIn)),
-      el("p", { style: "margin-top:0.8rem" }, "Bitte speichern Sie Ihre Antworten und senden Sie mir die Datei per Mail. Alternativ können Sie die Antworten kopieren und in die Mail einfügen. Vielen Dank für Ihre Unterstützung!"),
+      el("p", { style: "margin-top:0.8rem" }, "Bitte speichern Sie Ihre Antworten und senden Sie mir die Datei per Mail. Alternativ können Sie die Antworten kopieren und in die Mail einfügen. Zusätzlich können Sie Ihre Antworten als PDF speichern und mir zusenden. Dies dient einer übersichtlichen Dokumentation und kann im Interview hilfreich sein. Vielen Dank für Ihre Unterstützung!"),
       el("div", { class: "row" },
         el("button", { type: "button", class: "primary", "data-act": "download" }, "Antworten speichern"),
         el("button", { type: "button", "data-act": "copy" }, "Antworten kopieren"),
+        el("button", { type: "button", "data-act": "pdf" }, "Als PDF speichern"),
         el("button", { type: "button", "data-act": "upload" }, "Zwischenstand laden"))));
   }
 }
@@ -906,7 +1050,7 @@ function buildCat(cat) {
   const card = el("article", { class: "card", id: "k" + cat.n },
     el("div", { class: "card-head" },
       el("span", { class: "num" }, String(cat.n)),
-      el("span", { class: "cat-title" }, cat.name),
+      el("span", { class: "cat-title" }, svg(ICONS[cat.n - 1]), el("span", null, cat.name)),
       el("span", { class: "cat-short" }, cat.short)),
     el("div", { class: "mhead" },
       el("span", null, cat.context ? "Kontextfaktor" : "Merkmal"),
@@ -921,9 +1065,12 @@ function buildCat(cat) {
     }, r.label)));
     const right = el("div", { class: "rcell" }, opts);
     if (IV) right.append(el("div", { class: "pre-m", "data-prem": cat.n + "-" + i }));
+    const hasHelp = !!(HELP[cat.n] && HELP[cat.n][i]);
     const row = el("div", { class: "mrow" },
-      el("div", { class: "m-name" }, name),
-      el("div", { class: "m-text sep" }, text),
+      hasHelp ? el("div", { class: "m-name has-help", "data-help": cat.n + "-" + i }, name) : el("div", { class: "m-name" }, name),
+      hasHelp
+        ? el("div", { class: "m-text sep" }, text.slice(0, text.lastIndexOf(" ") + 1), el("span", { class: "nowrap" }, text.slice(text.lastIndexOf(" ") + 1) + "\u00a0", helpButton(cat.n, i, name)))
+        : el("div", { class: "m-text sep" }, text),
       right);
     card.append(row);
   });
@@ -1080,6 +1227,98 @@ function importData(text) {
   return d;
 }
 
+/* ---------- PDF-Bericht (über den Druckdialog) ---------- */
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function report() {
+  const none = "– keine Angabe –";
+  const field = (title, v) => (v || "").trim() ? `<div class="frage">${title}</div><div class="antw">${esc(v.trim())}</div>` : "";
+  let h = `<h1>GEO-Framework – Ergebnis der Expertenbewertung</h1>
+  <table><tr><th>Name</th><td>${esc(state.name || none)}</td></tr><tr><th>Erstellt am</th><td>${new Date().toLocaleDateString("de-DE")} (Framework V1, Seite ${VERSION})</td></tr></table>`;
+  AREAS.forEach(a => {
+    h += `<h2>${esc(a.nav + ". " + a.title)}</h2>`;
+    a.groups.flatMap(g => g.cats).forEach(c => {
+      const s = cs(c.n);
+      h += `<div class="kopf"><h3>${c.n}. ${esc(c.name)}</h3><table><tr><th>${c.context ? "Kontextfaktor" : "Merkmal"}</th><th class="erg">Übertragbar?</th></tr>` +
+        c.m.map(([name], i) => `<tr><td>${esc(name)}</td><td class="erg">${label(s.m[i]) || "offen"}</td></tr>`).join("") +
+        `<tr><th>Kategorie gesamt</th><th class="erg">${label(aggregate(s.m)) || "offen"}</th></tr></table>` +
+        field("Begründung &amp; Umsetzung", s.note) + field("Änderungen oder Ergänzungen", s.change) + `</div>`;
+    });
+  });
+  if ((state.final || "").trim()) h += `<h2>Weitere Anmerkungen</h2><div class="antw">${esc(state.final.trim())}</div>`;
+  document.getElementById("bericht").innerHTML = h;
+}
+function savePdf() {
+  report();
+  const old = document.title, n = safeName(state.name);
+  document.title = `GEO-Framework_Bewertung${n ? "_" + n : ""}_${today()}`;
+  addEventListener("afterprint", () => document.title = old, { once: true });
+  print();
+}
+
+/* ---------- Hilfe-Flyout ---------- */
+function helpButton(n, i, name) {
+  const b = el("button", { type: "button", class: "help", "data-help": n + "-" + i, "aria-label": "Hilfe zu " + name, "aria-expanded": "false", "aria-controls": "flyout" });
+  b.append(svg('<circle cx="16" cy="16" r="13"/><path d="M16 15v8M16 9.500v.100"/>'));
+  b.firstChild.setAttribute("class", "help-ico");
+  return b;
+}
+function setupHelp() {
+  const fly = el("div", { id: "flyout", role: "tooltip", hidden: "" });
+  document.body.append(fly);
+  let row = null, btn = null, pinned = false, tOpen, tClose;
+  function place() {
+    if (!row) return;
+    const t = row.querySelector(".m-text").getBoundingClientRect(), n = row.querySelector(".m-name").getBoundingClientRect();
+    const bar = document.querySelector(".bar").offsetHeight, vw = document.documentElement.clientWidth;
+    if (t.bottom < bar || n.top > innerHeight) { close(); return; }
+    const w = Math.min(Math.max(t.width, 300), 460, vw - 16);
+    fly.style.width = w + "px";
+    fly.style.left = Math.max(8, Math.min(t.left, vw - w - 8)) + "px";
+    const h = fly.offsetHeight, below = btn.getBoundingClientRect().bottom + 8;
+    const above = Math.min(n.top, t.top) - h - 8;
+    fly.style.top = (below + h <= innerHeight || above < bar ? below : above) + "px";
+  }
+  function open(key, pin) {
+    clearTimeout(tClose);
+    const b = document.querySelector(`.help[data-help="${key}"]`);
+    if (btn && btn !== b) btn.setAttribute("aria-expanded", "false");
+    btn = b; row = b.closest(".mrow"); pinned = pin;
+    const [n, i] = key.split("-").map(Number), what = HELP[n][i];
+    fly.replaceChildren(el("strong", null, "Was ist gemeint?"), el("p", null, what));
+    fly.hidden = false; b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-describedby", "flyout"); place();
+  }
+  function close() {
+    clearTimeout(tOpen); clearTimeout(tClose);
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.removeAttribute("aria-describedby"); }
+    fly.hidden = true; row = btn = null; pinned = false;
+  }
+  const later = () => { clearTimeout(tOpen); if (!pinned) tClose = setTimeout(close, 250); };
+  document.querySelectorAll("[data-help]").forEach(node => {
+    node.addEventListener("pointerenter", e => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(tClose); clearTimeout(tOpen);
+      if (pinned && btn.dataset.help === node.dataset.help) return;
+      tOpen = setTimeout(() => open(node.dataset.help, false), 300);
+    });
+    node.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") later(); });
+    node.addEventListener("click", e => {
+      e.stopPropagation(); clearTimeout(tOpen);
+      if (pinned && btn.dataset.help === node.dataset.help) close(); else open(node.dataset.help, true);
+    });
+  });
+  document.querySelectorAll(".help").forEach(b => {
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible")) open(b.dataset.help, false); });
+    b.addEventListener("blur", () => { if (!pinned) close(); });
+  });
+  fly.addEventListener("pointerenter", () => clearTimeout(tClose));
+  fly.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") later(); });
+  fly.addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  addEventListener("scroll", place, { passive: true });
+  addEventListener("resize", place);
+}
+
 /* ---------- Navigation ---------- */
 function setupNavHighlight() {
   const links = [...document.querySelectorAll("nav.side a")];
@@ -1098,7 +1337,9 @@ if (IV) document.body.classList.add("interview");
   set();
   if ("ResizeObserver" in window) new ResizeObserver(set).observe(bar); else addEventListener("resize", set);
 })();
-load(); build(); refreshAll(); setupNavHighlight();
+load(); build(); refreshAll(); setupNavHighlight(); setupHelp();
+addEventListener("beforeprint", report);
+document.querySelectorAll('[data-act="pdf"]').forEach(b => b.addEventListener("click", savePdf));
 document.getElementById("finalNote").addEventListener("input", e => { state.final = e.target.value; save(); });
 document.querySelectorAll('[data-act="copy"]').forEach(b => b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(IV ? ivMarkdown() : expertText()); toast(IV ? "Protokoll kopiert" : "Antworten kopiert – jetzt in die Mail einfügen"); }
@@ -1184,5 +1425,6 @@ if (IV) {
   };
 }
 </script>
-</body>
-</html>
+
+
+</body></html>

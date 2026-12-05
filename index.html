@@ -41,11 +41,27 @@
 
   header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
   header.top .wrap { padding-top: 2.25rem; padding-bottom: 2rem; }
-  .head-grid { display: grid; grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .head-grid { display: grid; grid-template-columns: minmax(0, 48rem) minmax(0, 1fr); gap: 3rem; align-items: start; }
+  /* Prozessgrafik: wo die Bewertung in der Arbeit landet */
+  .flowbox { max-width: 22rem; justify-self: center; width: 100%; padding-top: 1.6rem; }
+  .flow-h { font-size: 1.15rem; margin: 0 0 0.9rem; }
+  .flow-p { font-size: 0.9rem; color: var(--muted); margin: 0 0 1.1rem; padding-left: 1.1rem; }
+  .flow-p li { margin: 0.1rem 0; }
+  .flow { list-style: none; margin: 0; padding: 0; }
+  .flow li { position: relative; border: 1px solid var(--line); border-radius: 8px; background: #fafaf8; padding: 0.6rem 0.9rem; margin-bottom: 1.6rem; }
+  .flow li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.5rem; transform: translateX(-50%); color: #a7adb3; font-size: 1rem; line-height: 1; }
+  .flow .t { font-weight: 600; font-size: 0.95rem; display: block; }
+  .flow .d { color: var(--muted); font-size: 0.84rem; display: block; }
+  .flow li.here { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(31,95,139,0.25); }
+  .flow li.here .d { color: #d7e6f1; }
+  .flow .badge { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); background: #fff; color: var(--accent); font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; letter-spacing: 0.02em; }
   .eyebrow { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; margin: 0 0 0.4rem; }
   h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 1rem; }
   .intro p { margin: 0 0 0.8rem; }
-  .questions { padding: 1rem 1.2rem; background: var(--accent-soft); border-radius: var(--radius); margin-top: 2.6rem; }
+  .intro h2.howto { font-size: 1rem; margin: 1rem 0 0.35rem; }
+  .intro ul.steps { margin: 0; padding-left: 1.2rem; }
+  .intro ul.steps li { margin: 0.15rem 0; }
+  .questions { padding: 1rem 1.2rem; background: var(--accent-soft); border-radius: var(--radius); margin: 0.4rem 0 0.4rem; }
   .questions h2 { font-size: 1rem; margin: 0 0 0.5rem; }
   .questions ol { margin: 0; padding-left: 1.3rem; }
   .questions li { margin: 0.2rem 0; }
@@ -133,6 +149,7 @@
   }
   @media (max-width: 1000px) {
     .head-grid { grid-template-columns: 1fr; gap: 0; }
+    .flowbox { display: none; }
     .questions { margin-top: 0.6rem; }
     .layout { grid-template-columns: 1fr; gap: 0.5rem; }
     nav.side { position: static; }
@@ -187,21 +204,35 @@
       <p class="eyebrow">Masterarbeit Wirtschaftsinformatik · Hochschule Heilbronn · Marco Herrmann</p>
       <h1>GEO-Framework für Studiengangsseiten</h1>
       <div class="intro">
-        <p>Studieninteressierte stellen ihre Fragen zur Studienwahl zunehmend Systemen wie ChatGPT. Diese Systeme beantworten sie direkt und stützen sich dabei auf Webseiten. In meiner Masterarbeit untersuche ich, welche Merkmale von Studiengangsseiten für die Sichtbarkeit in ChatGPT relevant sein können.</p>
-        <p>Das Framework auf dieser Seite fasst die Befunde aus 37 empirischen Studien in 27 Kategorien zusammen. Keine dieser Studien untersucht Studiengangsseiten. Deshalb möchte ich mit Ihnen besprechen, was davon auf Studiengangsseiten übertragbar ist.</p>
-        <p>Bitte bewerten Sie vor dem Interview die Merkmale, die Sie beurteilen können, und notieren Sie je Kategorie kurz Begründung und Umsetzungsidee. Die Bewertung der Kategorie ergibt sich automatisch aus Ihren Angaben. Das dauert etwa 20 Minuten. Ihre Eingaben werden automatisch in Ihrem Browser gespeichert. Am Ende können Sie die Antworten herunterladen und mir vor dem Interview per Mail zukommen lassen, damit wir darüber sprechen können.</p>
-        <p>Wenn Sie an einem anderen Gerät oder in einem anderen Browser weitermachen möchten, speichern Sie Ihre Antworten als Datei und öffnen sie dort über „Zwischenstand laden“.</p>
+        <p>In meiner Masterarbeit untersuche ich, welche Merkmale von Studiengangsseiten für die Sichtbarkeit in ChatGPT relevant sein können. Das Framework fasst 37 empirische Studien zusammen, keine davon untersucht Studiengangsseiten. Deshalb interessiert mich Ihre Einschätzung zur Übertragbarkeit.</p>
+        <div class="questions">
+          <h2>Leitfragen</h2>
+          <ol>
+            <li>Ist das Merkmal auf Studiengangsseiten übertragbar?</li>
+            <li>Wie sollte es dort konkret umgesetzt werden? (am besten mit Beispiel)</li>
+            <li>Was würden Sie ändern, weglassen oder ergänzen?</li>
+          </ol>
+          <p class="legend">Frage 1 per Klick je Merkmal, Frage 2 und 3 in den Textfeldern je Kategorie.</p>
+        </div>
+        <h2 class="howto">So geht's (ca. 20 Minuten)</h2>
+        <ul class="steps">
+          <li>Merkmale bewerten, die Sie beurteilen können</li>
+          <li>Je Kategorie kurz Begründung und Umsetzung notieren</li>
+          <li>Eingaben werden automatisch in Ihrem Browser gespeichert. Sicherer ist es, vor einer Pause über „Antworten speichern“ einen Zwischenstand zu sichern und später über „Zwischenstand laden“ weiterzumachen</li>
+          <li>Zum Schluss: „Antworten speichern“ und die Datei vor dem Interview per Mail an mich</li>
+        </ul>
       </div>
     </div>
-    <div class="questions">
-      <h2>Leitfragen</h2>
-      <ol>
-        <li>Ist das Merkmal auf Studiengangsseiten übertragbar?</li>
-        <li>Wie sollte es dort konkret umgesetzt werden? (am besten mit Beispiel)</li>
-        <li>Was würden Sie ändern, weglassen oder ergänzen?</li>
-      </ol>
-      <p class="legend">Frage 1 beantworten Sie je Merkmal per Klick, Frage 2 und 3 in den beiden Textfeldern unter jeder Kategorie.</p>
-    </div>
+    <aside class="flowbox">
+    <h2 class="flow-h">Warum Ihre Einschätzung zählt</h2>
+    <ol class="flow" aria-label="Einordnung Ihrer Bewertung in die Masterarbeit">
+      <li><span class="t">Literaturanalyse</span><span class="d">37 empirische Studien</span></li>
+      <li><span class="t">Framework V1</span><span class="d">27 Kategorien, 53 Merkmale</span></li>
+      <li class="here"><span class="t">Ihre Bewertung</span><span class="d">+ Interview</span><span class="badge">Sie sind hier</span></li>
+      <li><span class="t">Framework V2</span><span class="d">angepasst auf Basis Ihrer Bewertung</span></li>
+      <li><span class="t">Anwendung auf Studiengangsseiten</span></li>
+    </ol>
+    </aside>
   </div>
 </header>
 

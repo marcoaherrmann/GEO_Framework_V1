@@ -137,6 +137,11 @@
   .msg { font-size: 0.88rem; margin-top: 0.5rem; }
   .msg.err { color: var(--no); }
 
+  dialog#replaceDlg { border: none; border-radius: 12px; padding: 1.3rem 1.4rem 1.1rem; max-width: 26rem; box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+  dialog#replaceDlg::backdrop { background: rgba(20, 28, 35, 0.45); }
+  dialog#replaceDlg h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+  dialog#replaceDlg p { margin: 0 0 1.1rem; color: var(--muted); font-size: 0.95rem; }
+  .dlg-row { display: flex; justify-content: flex-end; gap: 0.5rem; }
   .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: #1f2a33; color: #fff; padding: 0.55rem 0.9rem;
     border-radius: 8px; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 20; }
   .toast.show { opacity: 1; }
@@ -256,6 +261,14 @@
 <div class="wrap">
   <footer>Stand: Framework V1 aus der systematischen Literaturanalyse. Ihre Eingaben bleiben in Ihrem Browser und werden nicht übertragen. Die Seite setzt keine Cookies.</footer>
 </div>
+<dialog id="replaceDlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle">Eingaben ersetzen?</h2>
+  <p>Auf dieser Seite sind bereits Eingaben vorhanden. Wenn Sie den Zwischenstand laden, werden sie ersetzt und gehen verloren.</p>
+  <div class="dlg-row">
+    <button type="button" value="no" id="dlgNo">Abbrechen</button>
+    <button type="button" value="yes" class="primary" id="dlgYes">Ja, ersetzen</button>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1097,8 +1110,8 @@ if (!IV) {
     try {
       const d = decodeData(await f.text());
       if (!d || !d.cats) throw new Error();
-      const hasData = ALL_CATS.some(c => cs(c.n).m.some(Boolean) || cs(c.n).note || cs(c.n).change);
-      if (hasData && !confirmLoad()) return;
+      const hasData = !!(state.final || ALL_CATS.some(c => cs(c.n).m.some(Boolean) || cs(c.n).note || cs(c.n).change));
+      if (hasData && !(await askReplace())) { toast("Laden abgebrochen"); return; }
       state.name = d.name || state.name || ""; state.final = d.final || "";
       ALL_CATS.forEach(c => {
         const src = d.cats[c.n] || {};
@@ -1110,13 +1123,17 @@ if (!IV) {
     } catch (e) { toast("Die Datei enthält keinen gültigen Zwischenstand"); }
   });
 }
-/* Vorhandene Eingaben nur nach zweitem Klick überschreiben */
-function confirmLoad() {
-  if (confirmLoad.armed) { confirmLoad.armed = false; return true; }
-  confirmLoad.armed = true;
-  toast("Hier sind schon Eingaben vorhanden – zum Überschreiben die Datei erneut laden");
-  setTimeout(() => confirmLoad.armed = false, 15000);
-  return false;
+/* Rückfrage, bevor vorhandene Eingaben ersetzt werden */
+function askReplace() {
+  const dlg = document.getElementById("replaceDlg");
+  return new Promise(resolve => {
+    const done = v => { dlg.close(); resolve(v); };
+    document.getElementById("dlgYes").onclick = () => done(true);
+    document.getElementById("dlgNo").onclick = () => done(false);
+    dlg.oncancel = e => { e.preventDefault(); done(false); };   // Esc = Abbrechen
+    dlg.showModal();
+    document.getElementById("dlgNo").focus();
+  });
 }
 if (IV) {
   const id = document.getElementById("ivId"), date = document.getElementById("ivDate");

@@ -139,10 +139,10 @@
   .msg { font-size: 0.88rem; margin-top: 0.5rem; }
   .msg.err { color: var(--no); }
 
-  dialog#replaceDlg { border: none; border-radius: 12px; padding: 1.3rem 1.4rem 1.1rem; max-width: 26rem; box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
-  dialog#replaceDlg::backdrop { background: rgba(20, 28, 35, 0.45); }
-  dialog#replaceDlg h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
-  dialog#replaceDlg p { margin: 0 0 1.1rem; color: var(--muted); font-size: 0.95rem; }
+  dialog#replaceDlg, dialog#pdfDlg { border: none; border-radius: 12px; padding: 1.3rem 1.4rem 1.1rem; max-width: 26rem; box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+  dialog#replaceDlg::backdrop, dialog#pdfDlg::backdrop { background: rgba(20, 28, 35, 0.45); }
+  dialog#replaceDlg h2, dialog#pdfDlg h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+  dialog#replaceDlg p, dialog#pdfDlg p { margin: 0 0 1.1rem; color: var(--muted); font-size: 0.95rem; }
   .dlg-row { display: flex; justify-content: flex-end; gap: 0.5rem; }
   .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: #1f2a33; color: #fff; padding: 0.55rem 0.9rem;
     border-radius: 8px; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 20; }
@@ -265,7 +265,7 @@
     <span class="spacer"></span>
     <button type="button" class="ex-only" data-act="upload">Zwischenstand laden</button>
     <button type="button" class="ex-only" data-act="copy">Antworten kopieren</button>
-    <button type="button" class="ex-only" data-act="pdf">Als PDF speichern</button>
+    <button type="button" class="ex-only" data-act="pdf">Als PDF speichern / drucken</button>
     <button type="button" class="ex-only primary" data-act="download">Antworten speichern</button>
     <input type="file" id="exFile" accept=".txt,.md,text/plain" hidden="">
     <button type="button" class="iv-only" id="btnImport">Vorab laden</button>
@@ -340,6 +340,14 @@
   <div class="dlg-row">
     <button type="button" value="no" id="dlgNo">Abbrechen</button>
     <button type="button" value="yes" class="primary" id="dlgYes">Ja, ersetzen</button>
+  </div>
+</dialog>
+<dialog id="pdfDlg" aria-labelledby="pdfTitle">
+  <h2 id="pdfTitle">Als PDF speichern / drucken</h2>
+  <p>Wählen Sie im Druckdialog als Ziel „Als PDF speichern“.</p>
+  <div class="dlg-row">
+    <button type="button" id="pdfNo">Abbrechen</button>
+    <button type="button" class="primary" id="pdfYes">Weiter</button>
   </div>
 </dialog>
 <div id="bericht"></div>
@@ -1043,7 +1051,7 @@ function build() {
       el("div", { class: "row" },
         el("button", { type: "button", class: "primary", "data-act": "download" }, "Antworten speichern"),
         el("button", { type: "button", "data-act": "copy" }, "Antworten kopieren"),
-        el("button", { type: "button", "data-act": "pdf" }, "Als PDF speichern"),
+        el("button", { type: "button", "data-act": "pdf" }, "Als PDF speichern / drucken"),
         el("button", { type: "button", "data-act": "upload" }, "Zwischenstand laden"))));
   }
 }
@@ -1341,7 +1349,14 @@ if (IV) document.body.classList.add("interview");
 })();
 load(); build(); refreshAll(); setupNavHighlight(); setupHelp();
 addEventListener("beforeprint", report);
-document.querySelectorAll('[data-act="pdf"]').forEach(b => b.addEventListener("click", savePdf));
+/* Vor dem Druckdialog kurz erklären, wie man dort ein PDF speichert */
+document.querySelectorAll('[data-act="pdf"]').forEach(b => b.addEventListener("click", () => {
+  const dlg = document.getElementById("pdfDlg");
+  document.getElementById("pdfYes").onclick = () => { dlg.close(); setTimeout(savePdf, 50); };
+  document.getElementById("pdfNo").onclick = () => dlg.close();
+  dlg.showModal();
+  document.getElementById("pdfYes").focus();
+}));
 document.getElementById("finalNote").addEventListener("input", e => { state.final = e.target.value; save(); });
 document.querySelectorAll('[data-act="copy"]').forEach(b => b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(IV ? ivMarkdown() : expertText()); toast(IV ? "Protokoll kopiert" : "Antworten kopiert – jetzt in die Mail einfügen"); }

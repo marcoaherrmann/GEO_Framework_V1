@@ -344,7 +344,7 @@
 </dialog>
 <dialog id="pdfDlg" aria-labelledby="pdfTitle">
   <h2 id="pdfTitle">Als PDF speichern / drucken</h2>
-  <p>Wählen Sie im Druckdialog als Ziel „Als PDF speichern“.</p>
+  <p id="pdfHint">Wählen Sie im Druckdialog als Ziel „Als PDF speichern“.</p>
   <div class="dlg-row">
     <button type="button" id="pdfNo">Abbrechen</button>
     <button type="button" class="primary" id="pdfYes">Weiter</button>
@@ -1352,6 +1352,14 @@ addEventListener("beforeprint", report);
 /* Vor dem Druckdialog kurz erklären, wie man dort ein PDF speichert */
 document.querySelectorAll('[data-act="pdf"]').forEach(b => b.addEventListener("click", () => {
   const dlg = document.getElementById("pdfDlg");
+  /* Der Weg zum PDF unterscheidet sich je nach Gerät: iPhone/iPad (alle Browser nutzen den iOS-Druckdialog), Safari am Mac, übrige Browser */
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const macSafari = !ios && /Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua);
+  document.getElementById("pdfHint").textContent =
+    ios ? "Tippen Sie im Druckdialog oben auf „Teilen“ und dann auf „In Dateien sichern“."
+    : macSafari ? "Klicken Sie im Druckdialog unten auf „PDF“ und dann auf „Als PDF sichern“."
+    : "Wählen Sie im Druckdialog als Ziel „Als PDF speichern“.";
   document.getElementById("pdfYes").onclick = () => { dlg.close(); setTimeout(savePdf, 50); };
   document.getElementById("pdfNo").onclick = () => dlg.close();
   dlg.showModal();

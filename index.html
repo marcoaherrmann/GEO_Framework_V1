@@ -13,7 +13,8 @@
     --radius: 10px;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  :root { --barH: 50px; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--barH) + 1.2rem); }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 16px; line-height: 1.55; color: var(--text); background: var(--bg); }
   .wrap { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem; }
@@ -68,7 +69,7 @@
   .questions .legend { margin: 0.8rem 0 0; font-size: 0.88rem; color: var(--muted); }
 
   .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2rem; padding-top: 1.75rem; padding-bottom: 3rem; }
-  nav.side { position: sticky; top: 4rem; align-self: start; }
+  nav.side { position: sticky; top: calc(var(--barH) + 0.9rem); align-self: start; }
   nav.side ul { list-style: none; margin: 0; padding: 0; }
   nav.side a { display: flex; gap: 0.3rem; padding: 0.4rem 0.6rem; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 0.93rem; }
   nav.side a:hover { background: #ececE8; }
@@ -156,13 +157,14 @@
     .head-grid { grid-template-columns: 1fr; gap: 0; }
     .flowbox { display: none; }
     .questions { margin-top: 0.6rem; }
-    .layout { grid-template-columns: 1fr; gap: 0.5rem; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
     nav.side { position: static; }
     nav.side ul { display: flex; flex-wrap: wrap; gap: 0.3rem; }
     nav.side a { border: 1px solid var(--line); background: var(--surface); }
     nav.side .navnum { flex-basis: auto; }
   }
   @media (max-width: 720px) {
+    .bar [data-act="upload"], .bar .ex-only[data-act="copy"] { display: none !important; }
     .mhead { display: none; }
     .card-head { grid-template-columns: 2rem 1fr; row-gap: 0.3rem; }
     body:not(.interview) .cat-title { grid-column: 2; }
@@ -1085,6 +1087,13 @@ function setupNavHighlight() {
 
 /* ---------- Start ---------- */
 if (IV) document.body.classList.add("interview");
+/* Abstände an die tatsächliche Höhe der Leiste anpassen (sie kann auf schmalen Bildschirmen umbrechen) */
+(() => {
+  const bar = document.querySelector(".bar");
+  const set = () => document.documentElement.style.setProperty("--barH", bar.offsetHeight + "px");
+  set();
+  if ("ResizeObserver" in window) new ResizeObserver(set).observe(bar); else addEventListener("resize", set);
+})();
 load(); build(); refreshAll(); setupNavHighlight();
 document.getElementById("finalNote").addEventListener("input", e => { state.final = e.target.value; save(); });
 document.querySelectorAll('[data-act="copy"]').forEach(b => b.addEventListener("click", async () => {

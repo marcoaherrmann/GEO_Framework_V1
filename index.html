@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GEO-Framework für Studiengangsseiten</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --text: #1d2125; --muted: #5b6168; --line: #e2e2de;
+    --accent: #1f5f8b; --accent-soft: #e8f0f6;
+    --ok: #2e7d4f; --part: #b7791f; --no: #b23b3b; --na: #6b7280;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.55; color: var(--text); background: var(--bg); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem; }
+  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); padding: 0.4rem 0.7rem; font-size: 0.88rem; }
+  button:hover { border-color: #b9b9b2; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #184d72; }
+
+  /* Leiste oben */
+  .bar { position: sticky; top: 0; z-index: 10; background: #1f2a33; color: #fff; }
+  .bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; padding-top: 0.55rem; padding-bottom: 0.55rem; }
+  .bar label { font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
+  .bar input { font: inherit; font-size: 0.85rem; padding: 0.2rem 0.4rem; border-radius: 5px; border: 1px solid #4b5864; background: #2b3843; color: #fff; width: 6rem; }
+  .bar input[type=date] { width: 8.5rem; color-scheme: dark; }
+  .bar button { background: #2b3843; color: #fff; border-color: #4b5864; padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+  .bar button:hover { border-color: #8fa0ae; }
+  .bar button.primary { background: var(--accent); border-color: #3f86b8; }
+  .bar .progress { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: #cfd8df; }
+  .bar .spacer { flex: 1; }
+  .bar .danger.armed { background: var(--no); border-color: var(--no); }
+  .iv-only { display: none !important; }
+  body.interview .iv-only { display: revert !important; }
+  body.interview .ex-only { display: none !important; }
+
+  header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+  header.top .wrap { padding-top: 2.25rem; padding-bottom: 2rem; }
+  .head-grid { display: grid; grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .eyebrow { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 1rem; }
+  .intro p { margin: 0 0 0.8rem; }
+  .questions { padding: 1rem 1.2rem; background: var(--accent-soft); border-radius: var(--radius); margin-top: 2.6rem; }
+  .questions h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+  .questions ol { margin: 0; padding-left: 1.3rem; }
+  .questions li { margin: 0.2rem 0; }
+  .questions .legend { margin: 0.8rem 0 0; font-size: 0.88rem; color: var(--muted); }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2rem; padding-top: 1.75rem; padding-bottom: 3rem; }
+  nav.side { position: sticky; top: 4rem; align-self: start; }
+  nav.side ul { list-style: none; margin: 0; padding: 0; }
+  nav.side a { display: flex; gap: 0.3rem; padding: 0.4rem 0.6rem; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 0.93rem; }
+  nav.side a:hover { background: #ececE8; }
+  nav.side a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  nav.side .navnum { flex: 0 0 1.9rem; color: var(--muted); }
+  nav.side .navtitle { flex: 1; }
+  nav.side .navcount { font-size: 0.78rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
+  nav.side .navcount.done { color: var(--ok); }
+
+  section.area { margin-bottom: 2.5rem; }
+  section.area > h2 { font-size: 1.35rem; margin: 0 0 0.3rem; }
+  .area-note { color: var(--muted); font-size: 0.93rem; margin: 0 0 1rem; max-width: 50rem; }
+  h3.sub { font-size: 1rem; color: var(--muted); font-weight: 600; margin: 1.4rem 0 0.6rem; }
+
+  /* Karte */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden; }
+  /* Spalten: Nr | Name | Beschreibung | Bewertung */
+  .card-head, .mhead, .mrow { display: grid; column-gap: 1.1rem; padding-left: 1.2rem; padding-right: 1.2rem; }
+  .card-head { grid-template-columns: 2rem 240px minmax(0, 1fr); }
+  .mhead, .mrow { grid-template-columns: 175px minmax(0, 1fr) 350px; }
+  .mrow > .rcell { align-self: center; }
+  body:not(.interview) .cat-title { grid-column: 2 / -1; }
+  .card-head { padding-top: 1rem; padding-bottom: 0.9rem; align-items: start; }
+  .num { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+  .cat-title { font-weight: 650; font-size: 1.05rem; line-height: 1.35; }
+  .cat-short { grid-column: 3 / -1; color: var(--muted); font-size: 0.95rem; border-left: 2px solid var(--accent-soft); padding-left: 1rem; }
+  .sep { border-left: 1px solid var(--line); padding-left: 1rem; }
+  /* Kurzbeschreibung nur im Interviewmodus (Schnellrunde auf Kategorieebene) */
+  body:not(.interview) .cat-short { display: none; }
+  body:not(.interview) .card-head { padding-bottom: 0.7rem; }
+  .mhead > span:empty { display: block; }
+  .mhead { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-top: 0.45rem; padding-bottom: 0.45rem; border-top: 1px solid var(--line); background: #fafaf8; }
+  .mrow { border-top: 1px solid var(--line); padding-top: 0.75rem; padding-bottom: 0.75rem; align-items: start; }
+  .m-name { font-weight: 600; font-size: 0.93rem; line-height: 1.4; }
+  .m-text { font-size: 0.94rem; color: #33383d; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+  .opt { font-size: 0.82rem; padding: 0.3rem 0.4rem; line-height: 1.25; }
+  .opt[aria-pressed="true"].ok, .chip.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .opt[aria-pressed="true"].part, .chip.part { background: var(--part); color: #fff; border-color: var(--part); }
+  .opt[aria-pressed="true"].no, .chip.no { background: var(--no); color: #fff; border-color: var(--no); }
+  .opt[aria-pressed="true"].na, .chip.na { background: var(--na); color: #fff; border-color: var(--na); }
+  .pre-m { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+
+  .card-foot { border-top: 1px solid var(--line); background: #f4f6f8; padding: 0.85rem 1.2rem 1rem 1.2rem; }
+  .agg { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+  .agg .lbl { font-weight: 600; }
+  .chip { display: inline-block; border-radius: 999px; padding: 0.12rem 0.65rem; font-size: 0.82rem; border: 1px solid #d0d4d8; background: #fff; color: var(--muted); }
+  .agg .hint { color: var(--muted); font-size: 0.82rem; }
+  .ivcat { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin-top: 0.6rem; }
+  .ivcat .opt { padding: 0.25rem 0.55rem; }
+  .prio[aria-pressed="true"] { background: #fbf3d5; border-color: #c9a227; }
+  .prompt { font-size: 0.9rem; font-weight: 600; margin: 0.7rem 0 0.3rem; }
+  textarea { width: 100%; font: inherit; font-size: 0.92rem; background: #fff; border: 1px solid #d6dbe0; border-radius: 6px;
+    padding: 0.45rem 0.55rem; resize: vertical; min-height: 3.2rem; }
+  .pre { margin-top: 0.6rem; font-size: 0.88rem; padding: 0.45rem 0.6rem; border-left: 3px solid var(--accent); background: #fff; border-radius: 4px; }
+  .pre .pnote { white-space: pre-wrap; color: var(--muted); }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; margin-bottom: 1rem; }
+  .panel h2 { font-size: 1.15rem; margin: 0 0 0.35rem; }
+  .panel p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.94rem; }
+  .panel textarea { min-height: 5rem; }
+  .panel .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.8rem; }
+  .panel input[type=text] { font: inherit; font-size: 0.93rem; padding: 0.35rem 0.5rem; border: 1px solid #d6dbe0; border-radius: 6px; width: 16rem; max-width: 100%; }
+  .panel label.inline { font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+  #importPanel:not(.show) { display: none !important; }
+  .msg { font-size: 0.88rem; margin-top: 0.5rem; }
+  .msg.err { color: var(--no); }
+
+  .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: #1f2a33; color: #fff; padding: 0.55rem 0.9rem;
+    border-radius: 8px; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+  footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 2rem; }
+
+  @media (max-width: 1180px) {
+    .card-head { grid-template-columns: 2rem 200px minmax(0, 1fr); column-gap: 0.9rem; }
+    .mhead, .mrow { grid-template-columns: 150px minmax(0, 1fr) 280px; column-gap: 0.9rem; }
+    .opt { font-size: 0.78rem; }
+  }
+  @media (max-width: 1000px) {
+    .head-grid { grid-template-columns: 1fr; gap: 0; }
+    .questions { margin-top: 0.6rem; }
+    .layout { grid-template-columns: 1fr; gap: 0.5rem; }
+    nav.side { position: static; }
+    nav.side ul { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    nav.side a { border: 1px solid var(--line); background: var(--surface); }
+    nav.side .navnum { flex-basis: auto; }
+  }
+  @media (max-width: 720px) {
+    .mhead { display: none; }
+    .card-head { grid-template-columns: 2rem 1fr; row-gap: 0.3rem; }
+    body:not(.interview) .cat-title { grid-column: 2; }
+    .cat-short { grid-column: 2; border-left: none; padding-left: 0; }
+    .mrow { grid-template-columns: 1fr; row-gap: 0.4rem; }
+    .sep { border-left: none; padding-left: 0; }
+    .card-foot { padding-left: 1.2rem; }
+    h1 { font-size: 1.55rem; }
+  }
+  @media print {
+    nav.side, .bar, .panel, .opts, .card-foot, .mhead { display: none !important; }
+    .layout { display: block; }
+    .mrow { grid-template-columns: 175px 1fr; }
+    .card { break-inside: avoid; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar" role="region" aria-label="Bearbeitung">
+  <div class="wrap">
+    <strong class="ex-only">Ihre Bewertung</strong>
+    <strong class="iv-only">Interview</strong>
+    <label class="iv-only">Kennung <input id="ivId" type="text" placeholder="E01"></label>
+    <label class="iv-only">Datum <input id="ivDate" type="date"></label>
+    <span class="progress" id="progress"></span>
+    <span class="spacer"></span>
+    <button type="button" class="ex-only" data-act="copy">Antworten kopieren</button>
+    <button type="button" class="ex-only primary" data-act="download">Antworten herunterladen</button>
+    <button type="button" class="iv-only" id="btnImport">Vorab laden</button>
+    <button type="button" class="iv-only" data-act="copy">Kopieren</button>
+    <button type="button" class="iv-only" id="btnMd">Markdown</button>
+    <button type="button" class="iv-only" id="btnCsv">CSV</button>
+    <button type="button" class="iv-only danger" id="btnReset">Reset</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap head-grid">
+    <div>
+      <p class="eyebrow">Masterarbeit Wirtschaftsinformatik · Hochschule Heilbronn · Marco Herrmann</p>
+      <h1>GEO-Framework für Studiengangsseiten</h1>
+      <div class="intro">
+        <p>Studieninteressierte stellen ihre Fragen zur Studienwahl zunehmend Systemen wie ChatGPT. Diese Systeme beantworten sie direkt und stützen sich dabei auf Webseiten. In meiner Masterarbeit untersuche ich, welche Merkmale von Studiengangsseiten für die Sichtbarkeit in ChatGPT relevant sein können.</p>
+        <p>Das Framework auf dieser Seite fasst die Befunde aus 37 empirischen Studien in 27 Kategorien zusammen. Keine dieser Studien untersucht Studiengangsseiten. Deshalb möchte ich mit Ihnen besprechen, was davon auf Studiengangsseiten übertragbar ist.</p>
+        <p>Bitte bewerten Sie vor dem Interview die Merkmale, die Sie beurteilen können, und notieren Sie je Kategorie kurz Begründung und Umsetzungsidee. Die Bewertung der Kategorie ergibt sich automatisch aus Ihren Angaben. Das dauert etwa 20 Minuten. Ihre Eingaben werden automatisch in Ihrem Browser gespeichert. Am Ende können Sie die Antworten herunterladen und mir vor dem Interview per Mail zukommen lassen, damit wir darüber sprechen können.</p>
+      </div>
+    </div>
+    <div class="questions">
+      <h2>Leitfragen</h2>
+      <ol>
+        <li>Ist das Merkmal auf Studiengangsseiten übertragbar?</li>
+        <li>Wie sollte es dort konkret umgesetzt werden? (am besten mit Beispiel)</li>
+        <li>Was würden Sie ändern, weglassen oder ergänzen?</li>
+      </ol>
+      <p class="legend">Frage 1 beantworten Sie je Merkmal per Klick, Frage 2 und 3 in den beiden Textfeldern unter jeder Kategorie.</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="side" aria-label="Bereiche"><ul id="nav"></ul></nav>
+  <main id="main">
+    <section class="panel iv-only" id="importPanel" aria-label="Vorab-Antworten laden">
+      <h2>Vorab-Antworten laden</h2>
+      <p>Datei aus der Mail wählen oder den Mailtext mit dem Datencode einfügen. Vorhandene Vorab-Antworten werden ersetzt, Ihre Interviewnotizen bleiben erhalten.</p>
+      <input type="file" id="importFile" accept=".txt,.md,text/plain">
+      <textarea id="importText" placeholder="Mailtext oder Datencode (beginnt mit GEO2:) einfügen" style="margin-top:0.6rem"></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="btnImportGo">Laden</button>
+        <button type="button" id="btnImportClose">Schließen</button>
+      </div>
+      <div class="msg" id="importMsg" role="status"></div>
+    </section>
+  </main>
+</div>
+
+<div class="wrap">
+  <footer>Stand: Framework V1 aus der systematischen Literaturanalyse. Ihre Eingaben bleiben in Ihrem Browser und werden nicht übertragen. Die Seite setzt keine Cookies.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Inhalt: Framework V1 (wortgleich aus Kurzframework und vollständigem Framework) ---------- */
+const AREAS = [
+ {
+  "id": "b1",
+  "nav": "1",
+  "title": "Technische Zugänglichkeit",
+  "groups": [
+   {
+    "cats": [
+     {
+      "n": 1,
+      "name": "Performance / Technical SEO / Crawlability",
+      "short": "Zugang für KI-Crawler; schnelle, technisch saubere Seiten; crawlerfreundliche Navigation und kanonische URLs.",
+      "m": [
+       [
+        "Zugang für KI-Crawler",
+        "KI-Crawler in der robots.txt nicht blockieren."
+       ],
+       [
+        "Technisch saubere, schnell ladende Seite",
+        "Antwortzeiten der Website kurz halten, sauberes HTML bereitstellen und eine crawlerfreundliche Navigation ermöglichen."
+       ],
+       [
+        "Kanonische URL",
+        "Doppelte URL-Varianten einer Seite auf eine kanonische URL zusammenführen."
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b2",
+  "nav": "2",
+  "title": "Struktur",
+  "groups": [
+   {
+    "cats": [
+     {
+      "n": 2,
+      "name": "Meta Title",
+      "short": "Aussagekräftiger Seitentitel mit zentralen Begriffen, Bezeichnungen und Zahlen aus dem Seiteninhalt.",
+      "m": [
+       [
+        "Inhaltlich aussagekräftiger Seitentitel",
+        "Zentrale Begriffe, Bezeichnungen und Zahlen aus dem Seiteninhalt in den Seitentitel (<title>) übernehmen."
+       ]
+      ]
+     },
+     {
+      "n": 3,
+      "name": "Meta Description",
+      "short": "Aussagekräftige maschinenlesbare Kurzbeschreibung mit zentralen Begriffen, Bezeichnungen und Zahlen.",
+      "m": [
+       [
+        "Inhaltlich aussagekräftige Meta Description",
+        "Zentrale Begriffe, Bezeichnungen und Zahlen aus dem Seiteninhalt in die Meta Description (<meta name=\"description\">) übernehmen."
+       ]
+      ]
+     },
+     {
+      "n": 4,
+      "name": "Headings",
+      "short": "Klare Überschriftenhierarchie (H1, H2, H3 usw.) mit Zielwert 3-5 Ebenen, thematische Gliederung und aussagekräftige Überschriften mit relevanten Begriffen.",
+      "m": [
+       [
+        "Klare Überschriftenstruktur",
+        "Hauptinhalt durch Zwischenüberschriften in Abschnitte gliedern (ca. 11 Überschriften: beobachteter Durchschnitt); eine H1 und eine logische H2-/H3-Hierarchie verwenden (3–5 Ebenen als Zielwert)."
+       ],
+       [
+        "Aussagekräftige Überschriften",
+        "Überschriften beschreibend formulieren und zentrale Begriffe des Studiengangs darin aufgreifen."
+       ]
+      ]
+     },
+     {
+      "n": 5,
+      "name": "Content Organization / Information Structure",
+      "short": "Thematische Abschnitte, überschaubare Absätze mit Zielwert 150-300 Wörter je Absatz, Listen und Tabellen, gezielte Hervorhebung zentraler Informationen (Zielwert: 5-10% des Inhalts) sowie Bündelung zusammengehöriger Inhalte.",
+      "m": [
+       [
+        "Gliederung in thematische Abschnitte",
+        "Inhalte klar, logisch und hierarchisch in getrennte, thematisch abgegrenzte Abschnitte gliedern."
+       ],
+       [
+        "Überschaubare, thematisch geschlossene Absätze",
+        "Fließtext in überschaubare Absätze gliedern, die jeweils einen Gedanken behandeln, statt lange Textblöcke zu verwenden (150–300 Wörter je Absatz als Zielwert)."
+       ],
+       [
+        "Listen und Tabellen",
+        "Aufzählbare Informationen als Aufzählungs- oder nummerierte Listen bzw. Tabellen darstellen."
+       ],
+       [
+        "Hervorhebung zentraler Informationen",
+        "Wichtige Textstellen gezielt hervorheben, besonders an Satzanfängen und Abschnittsgrenzen (5–10 % des Inhalts als Zielwert)."
+       ],
+       [
+        "Bündelung zusammengehöriger Informationen",
+        "Inhaltlich zusammengehörende Informationen an einer Stelle bündeln, statt sie über den Text zu verstreuen."
+       ]
+      ]
+     }
+    ],
+    "title": "Seitenaufbau und Informationsstruktur"
+   },
+   {
+    "cats": [
+     {
+      "n": 6,
+      "name": "Semantic HTML",
+      "short": "Semantische HTML-Elemente zur Kennzeichnung von Seitenbereichen sowie Definitionslisten zur Darstellung von Fakten.",
+      "m": [
+       [
+        "Semantische Auszeichnung der Seitenstruktur",
+        "Seitenbereiche mit semantischen HTML-Elementen wie header, nav, main, article, section und footer auszeichnen (Ø 7 je Seite: beobachteter Durchschnitt) und dabei unterschiedliche, passende HTML-Elemente verwenden."
+       ],
+       [
+        "Fakten als Definitionslisten",
+        "Faktenangaben in semantischen Definitionslisten (dl/dt/dd) darstellen."
+       ]
+      ]
+     },
+     {
+      "n": 7,
+      "name": "Schema / JSON-LD / Structured Data",
+      "short": "Strukturierte Daten zu Hochschule und Studiengang; Veröffentlichungs- und Änderungsdaten, Breadcrumbs und ggf. FAQ-Markup; Übereinstimmung mit sichtbaren Seiteninhalten.",
+      "m": [
+       [
+        "Strukturierte Daten zu Hochschule und Studiengang",
+        "Valides JSON-LD-Markup für die Organisation, ihr Angebot und die Inhaltshierarchie einbinden, mit relevanten Metadaten wie datePublished, dateModified und breadcrumb sowie bei Bedarf einem FAQ-Schema. Das Markup mit den sichtbaren Inhalten abstimmen und zentrale Begriffe, Bezeichnungen und Zahlen aus dem Seiteninhalt übernehmen."
+       ]
+      ]
+     },
+     {
+      "n": 8,
+      "name": "Accessibility",
+      "short": "Alternativtexte für Bilder als im Framework untersuchtes Barrierefreiheitsmerkmal.",
+      "m": [
+       [
+        "Alternativtexte für Bilder",
+        "Bilder mit Alt-Attributen versehen."
+       ]
+      ]
+     }
+    ],
+    "title": "Semantische Auszeichnung und Barrierefreiheit"
+   },
+   {
+    "cats": [
+     {
+      "n": 9,
+      "name": "Freshness",
+      "short": "Inhaltlich aktuelle Angaben sowie sichtbare und maschinenlesbare Aktualisierungsdaten; keine veralteten Zeitstempel.",
+      "m": [
+       [
+        "Sichtbare, aktuelle Datumsangaben",
+        "Das Datum der letzten Aktualisierung sichtbar und maschinenlesbar angeben, etwa mit Änderungsvermerk; veraltete Zeitstempel vermeiden."
+       ],
+       [
+        "Inhaltlich aktuelle Angaben",
+        "Inhalte aktuell halten, sodass sie den neuesten Stand wiedergeben."
+       ]
+      ]
+     },
+     {
+      "n": 10,
+      "name": "Internal Linking",
+      "short": "Studiengangsseite als zentraler Knotenpunkt mit Verlinkung thematisch verwandter, unterstützender Hochschulseiten sowie beschreibende Linktexte.",
+      "m": [
+       [
+        "Verlinkung thematisch verwandter Seiten",
+        "Die Seite als zentralen Knotenpunkt mit entscheidungsrelevanten Informationen aufbauen und strukturiert auf thematisch verwandte, unterstützende Seiten verlinken"
+       ],
+       [
+        "Beschreibende Ankertexte",
+        "Interne Links mit beschreibenden, kontextbezogenen Ankertexten versehen."
+       ]
+      ]
+     }
+    ],
+    "title": "Aktualität und Verknüpfung"
+   }
+  ]
+ },
+ {
+  "id": "b3a",
+  "nav": "3a",
+  "title": "Inhalt: Relevanz und Abdeckung der Anfrage",
+  "groups": [
+   {
+    "cats": [
+     {
+      "n": 11,
+      "name": "Semantic Relevance / Query-Content Alignment",
+      "short": "Ausrichtung auf Suchanfragen und Informationsbedürfnisse; Antizipation von Nutzerfragen, Schließen von Informationslücken und konkrete Anwendungsszenarien.",
+      "m": [
+       [
+        "Ausrichtung auf den Informationsbedarf der Zielgruppe",
+        "Inhalte thematisch auf die Anfragen, Suchintentionen und Informationsbedürfnisse der Zielgruppe ausrichten und dabei Nutzeranfragen antizipieren. Anfragespezifische Informationslücken schließen und Inhalte zu verwandten Suchintentionen gebündelt beantworten."
+       ],
+       [
+        "Konkrete Anwendungsszenarien",
+        "Reale Anwendungsszenarien und die damit erfüllten Bedürfnisse der Nutzer konkret beschreiben."
+       ]
+      ]
+     },
+     {
+      "n": 12,
+      "name": "Keyword Focus / Keyword Repetition",
+      "short": "Natürliche Einbindung relevanter Suchbegriffe und Synonyme ohne übermäßige Wiederholung; konkrete Bezeichnungen statt uneindeutiger Pronomen.",
+      "m": [
+       [
+        "Natürlich eingebundene Suchbegriffe",
+        "Relevante und bisher fehlende Suchbegriffe, Synonyme und verwandte Ausdrücke gezielt und natürlich in den Text einbinden. Unnatürliche Häufungen von Suchbegriffen vermeiden."
+       ],
+       [
+        "Konkrete Bezeichnungen statt Pronomen",
+        "Uneindeutige Pronomen durch konkrete Bezeichnungen des Gegenstands ersetzen."
+       ]
+      ]
+     },
+     {
+      "n": 13,
+      "name": "Topic Focus",
+      "short": "Konzentration auf das Kernthema des Studiengangs und Vermeidung themenfremder Informationen oder unnötiger Werbeinhalte.",
+      "m": [
+       [
+        "Fokus auf das Kernthema",
+        "Den Hauptinhalt konsequent auf das Kernthema konzentrieren und themenfremde Informationen sowie Werbeinhalte daraus entfernen."
+       ]
+      ]
+     },
+     {
+      "n": 14,
+      "name": "Content Depth",
+      "short": "Vollständige und detaillierte Informationen, konkreter überprüfbarer Faktenbezug (z. B. Namen, Kosten, Daten, Beispiele) sowie Erklärungen und Definitionen.",
+      "m": [
+       [
+        "Umfassende, vollständige Behandlung",
+        "Das Thema umfassend und detailliert statt oberflächlich behandeln und alle wesentlichen Aspekte, Unterthemen und den notwendigen Kontext direkt auf der Seite bereitstellen, ohne für das Kernverständnis externe Links vorauszusetzen (ca. 1.943 Wörter: beobachteter Durchschnitt)."
+       ],
+       [
+        "Konkrete, überprüfbare Angaben",
+        "Konkrete und überprüfbare Angaben wie Namen, Spezifikationen, Preis- bzw. Kostenangaben, Daten und Beispiele aufnehmen und bisher fehlende Angaben ergänzen."
+       ],
+       [
+        "Erklärungen und Definitionen",
+        "Begriffe definieren sowie Hintergründe, Zusammenhänge und Begründungen erläutern, statt nur oberflächliche Fakten darzustellen."
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b3b",
+  "nav": "3b",
+  "title": "Inhalt: Glaubwürdigkeit und Belege",
+  "groups": [
+   {
+    "cats": [
+     {
+      "n": 15,
+      "name": "Authority & Trust Signals / Quotations",
+      "short": "Korrekt zugeordnete Experten- und Institutionenzitate mit Quelle, Hinweise auf Beteiligung oder Bestätigung anerkannter Personen oder Institutionen und Hinweise auf positive Bewertungen und Zufriedenheit von Studierenden als Formen sozialer Bestätigung.",
+      "m": [
+       [
+        "Zugeordnete Zitate anerkannter Personen und Organisationen",
+        "Kurze, relevante und korrekt zugeordnete wörtliche Zitate anerkannter Personen, Experten oder Organisationen mit Quellenangabe in den Text aufnehmen."
+       ],
+       [
+        "Ausgewiesene Beteiligung von Experten und Institutionen",
+        "Die Beteiligung oder Bestätigung durch anerkannte Experten und Institutionen auf der Seite ausweisen."
+       ],
+       [
+        "Hinweise auf Zufriedenheit und Bewertungen",
+        "Positive Bewertungen, Bewertungszahlen und hohe Zufriedenheit auf der Seite ausweisen."
+       ]
+      ]
+     },
+     {
+      "n": 16,
+      "name": "Cite Sources / Evidence & Citations",
+      "short": "Glaubwürdige Quellen und überprüfbare Belege, z. B. Zertifizierungen; widersprüchliche Befunde zur Anzahl der Quellenverweise.",
+      "m": [
+       [
+        "Mit glaubwürdigen Quellen belegte Aussagen",
+        "Relevante, faktische Aussagen durch klare, explizite Quellenangaben aus glaubwürdigen und autoritativen Quellen belegen und überprüfbar machen; Primärquellen direkt im Text zitieren, autoritative Quellen wie Behörden, Hochschulen und Standardisierungsorganisationen bevorzugen und ein Quellenverzeichnis ergänzen."
+       ],
+       [
+        "Konkrete, überprüfbare Nachweise",
+        "Behauptungen durch konkrete, überprüfbare Nachweise wie Tests oder Zertifizierungen belegen."
+       ]
+      ]
+     },
+     {
+      "n": 17,
+      "name": "Statistics",
+      "short": "Relevante, überprüfbare Zahlen, Statistiken und Kennzahlen; widersprüchliche Befunde zur Zahlendichte.",
+      "m": [
+       [
+        "Zahlen und Statistiken statt rein qualitativer Aussagen",
+        "Qualitative Aussagen möglichst durch relevante, aussagekräftige und überprüfbare quantitative Angaben wie Statistiken, Kennzahlen, Prozentwerte oder konkrete Zahlen ersetzen oder ergänzen."
+       ]
+      ]
+     },
+     {
+      "n": 18,
+      "name": "Factual Accuracy & Consistency",
+      "short": "Sachlich richtige, belegbare und innerhalb der Seite widerspruchsfreie Angaben.",
+      "m": [
+       [
+        "Sachlich richtige, belegte Aussagen",
+        "Ausschließlich sachlich richtige Angaben machen und keine unbelegten Aussagen aufnehmen."
+       ],
+       [
+        "Widerspruchsfreie Angaben",
+        "Inhaltliche Widersprüche zwischen Aussagen innerhalb der Seite vermeiden."
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b3c",
+  "nav": "3c",
+  "title": "Inhalt: Antwort- und Darstellungsformate",
+  "groups": [
+   {
+    "cats": [
+     {
+      "n": 19,
+      "name": "Microcontent / Answer-first",
+      "short": "Kurze Zusammenfassung und zentrale Kernaussagen am Seitenanfang (Zielwert: 2-3 Sätze)",
+      "m": [
+       [
+        "Kernaussagen zuerst",
+        "Die Seite mit einer kurzen einleitenden Zusammenfassung (2-3 Sätze als Zielwert), die einen Überblick über Gegenstand, Zweck und Hauptnutzen gibt, und die wichtigsten Kernaussagen und Schlüsselinformationen an den Anfang der Seite bzw. des HTML-Quelltexts stellen (umgekehrte Pyramide)."
+       ]
+      ]
+     },
+     {
+      "n": 20,
+      "name": "FAQ / Q&A Structure",
+      "short": "Explizite Fragen mit kurzen, direkten Antworten (Zielwert: unter 60 Wörter), thematisch gegliedert und mit passenden Frageüberschriften.",
+      "m": [
+       [
+        "Explizite Frage-Antwort-Struktur",
+        "Inhalte in explizite Frage-Antwort-Paare gliedern bzw. umfangreiche, thematisch gegliederte FAQs mit konkreten Nutzerfragen bereitstellen. Fragen als H2-Überschriften mit direkten Antworten in kurzen Absätzen gliedern (unter 60 Wörter als Zielwert)."
+       ]
+      ]
+     },
+     {
+      "n": 21,
+      "name": "Step-by-step Structure",
+      "short": "Klare, konkrete und praktisch ausführbare Schritt-für-Schritt-Anleitungen für handlungsorientierte Abläufe.",
+      "m": [
+       [
+        "Schritt-für-Schritt-Anleitungen für Abläufe",
+        "Bei handlungsorientierten Themen klare, konkrete und praktisch ausführbare Schritt-für-Schritt-Anleitungen bereitstellen."
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b3d",
+  "nav": "3d",
+  "title": "Inhalt: Sprache und Stil",
+  "groups": [
+   {
+    "cats": [
+     {
+      "n": 22,
+      "name": "Authoritative Tone / Persuasiveness",
+      "short": "Bestimmte, fachlich sichere Formulierungen ohne unbelegte Behauptungen; sachlicher statt werblicher Ton; Vermeidung eines formal-akademischen Passivstils.",
+      "m": [
+       [
+        "Bestimmte Formulierungen",
+        "Aussagen bestimmt und fachlich sicher formulieren sowie unsichere oder abschwächende Formulierungen vermeiden, ohne unbelegte Behauptungen aufzustellen."
+       ],
+       [
+        "Sachlicher statt werblicher Ton",
+        "Informationen neutral und objektiv darstellen und auf Werbeslogans, Handlungsaufforderungen im Text sowie überschwängliche oder klickanregende Formulierungen verzichten."
+       ],
+       [
+        "Kein formal-akademischer Passivstil",
+        "Formal-akademischen Stil mit hohem Anteil an Passivkonstruktionen vermeiden."
+       ]
+      ]
+     },
+     {
+      "n": 23,
+      "name": "Readability / Easy Language",
+      "short": "Einfache, verständliche Sprache, Erläuterung von Fachbegriffen und Abkürzungen sowie prägnante Texte ohne unnötige Wiederholungen.",
+      "m": [
+       [
+        "Einfache, verständliche Sprache",
+        "Texte sprachlich einfach und eindeutig formulieren: komplexe Begriffe durch allgemein verständliche ersetzen, schwer lesbare Sätze syntaktisch vereinfachen und komplexe Nebensatzkonstruktionen auflösen, ohne zentrale Informationen zu verlieren."
+       ],
+       [
+        "Erläuterung von Fachbegriffen und Abkürzungen",
+        "Notwendige Fachbegriffe, Akronyme und Fachjargon im Text erläutern."
+       ],
+       [
+        "Prägnanz ohne Füllinhalte",
+        "Texte prägnant formulieren und Ausschweifungen, Füllinhalte, Redundanzen und unnötige Wiederholungen vermeiden."
+       ]
+      ]
+     },
+     {
+      "n": 24,
+      "name": "Fluency",
+      "short": "Natürlicher, flüssiger und kohärenter Sprachstil sowie Vermeidung von Tipp- und Formatierungsfehlern.",
+      "m": [
+       [
+        "Flüssiger, natürlicher Sprachstil",
+        "Texte in einem natürlichen, klaren und flüssigen Sprachstil mit kohärenten Satzübergängen formulieren."
+       ],
+       [
+        "Fehlerfreiheit und Formatierung",
+        "Texte ohne Tipp- und Formatierungsfehler bereitstellen."
+       ]
+      ]
+     },
+     {
+      "n": 25,
+      "name": "Technical Terms",
+      "short": "Passende und präzise Fachbegriffe statt ungenauer allgemeiner Formulierungen.",
+      "m": [
+       [
+        "Präzise Fachbegriffe",
+        "Passende fach- bzw. domänenspezifische Begriffe und Formulierungen verwenden und allgemeine Formulierungen durch präzise Fachbegriffe ersetzen."
+       ]
+      ]
+     },
+     {
+      "n": 26,
+      "name": "Unique Words / Lexical Diversity",
+      "short": "Verzicht auf künstlich erhöhte Wortvielfalt durch seltene, ungewöhnliche oder fremdsprachige Ausdrücke.",
+      "m": [
+       [
+        "Keine künstlich erhöhte Wortvielfalt",
+        "Den Wortschatz nicht künstlich durch seltene, ungewöhnliche oder fremdsprachige Wörter anreichern."
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b4",
+  "nav": "4",
+  "title": "Off-Page",
+  "groups": [
+   {
+    "cats": [
+     {
+      "n": 27,
+      "name": "Off-Page-Authority",
+      "short": "Externe Bewertungen, Bekanntheit der Hochschule, Backlinks und Erwähnungen in Online-Communities (externe Kontextfaktoren).",
+      "m": [
+       [
+        "Bewertungen auf externen Plattformen",
+        "Höhere durchschnittliche Bewertung, höhere Anzahl und höhere Aktualität öffentlich sichtbarer Bewertungen auf externen Plattformen."
+       ],
+       [
+        "Bekanntheit der Institution",
+        "Höhere Markenbekanntheit, erkennbar u. a. an einem umfangreichen Wikipedia-Artikel und aktueller Berichterstattung in reichweitenstarken Medien."
+       ],
+       [
+        "Verweise von anderen Websites",
+        "Höhere Anzahl verweisender Domains und höherer Anteil an Dofollow-Backlinks."
+       ],
+       [
+        "Präsenz in Online-Communities",
+        "Häufigere Erwähnung in themenrelevanten Online-Communities wie Reddit (Erwähnungen über mehrere Subreddits, Erfahrungsberichte)."
+       ]
+      ],
+      "context": true
+     }
+    ]
+   }
+  ],
+  "note": "Diese Faktoren liegen außerhalb der Studiengangsseite. Die Literatur zeigt einen Zusammenhang mit der Sichtbarkeit, es handelt sich aber nicht um Maßnahmen auf der Seite selbst."
+ }
+];
+const RATINGS = [
+  { k: "ok", label: "übertragbar" },
+  { k: "part", label: "teilweise" },
+  { k: "no", label: "nicht übertragbar" },
+  { k: "na", label: "kann ich nicht beurteilen" }
+];
+/* Hinweistext im Notizfeld je nach Gesamtbewertung der Kategorie */
+const PROMPTS = {
+  "":   "Begründung & Umsetzung mit Beispiel",
+  ok:   "Begründung & Umsetzung mit Beispiel",
+  part: "Begründung & Umsetzung des übertragbaren Teils mit Beispiel",
+  no:   "Begründung",
+  na:   "Anmerkungen (optional)"
+};
+/* Zweites Feld (Leitfrage 3), immer optional */
+const PROMPTS2 = {
+  "":   "Änderungen oder Ergänzungen (optional)",
+  ok:   "Änderungen oder Ergänzungen (optional)",
+  part: "Änderungen oder Ergänzungen (optional)",
+  no:   "Änderungen oder Ergänzungen (optional)",
+  na:   "Änderungen oder Ergänzungen (optional)"
+};
+const ALL_CATS = AREAS.flatMap(a => a.groups.flatMap(g => g.cats));
+const M_TOTAL = ALL_CATS.reduce((s, c) => s + c.m.length, 0);
+const IV = new URLSearchParams(location.search).has("interview");
+const STORE_KEY = IV ? "geo-framework-interview-v3" : "geo-framework-expert-v3";
+
+/* ---------- Aggregationsregel ----------
+   "kann ich nicht beurteilen" und unbewertete Merkmale zählen nicht mit.
+   keine Bewertung → leer; nur "kann ich nicht beurteilen" → na;
+   alle übrigen übertragbar → ok; alle übrigen nicht übertragbar → no; sonst → part */
+function aggregate(ratings) {
+  const given = ratings.filter(Boolean);
+  if (!given.length) return "";
+  const judged = given.filter(r => r !== "na");
+  if (!judged.length) return "na";
+  if (judged.every(r => r === "ok")) return "ok";
+  if (judged.every(r => r === "no")) return "no";
+  return "part";
+}
+
+/* ---------- Hilfsfunktionen ---------- */
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+const label = k => (RATINGS.find(x => x.k === k) || {}).label || "";
+const today = () => new Date().toISOString().slice(0, 10);
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function encodeData(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return "GEO2:" + btoa(bin);
+}
+function decodeData(text) {
+  const m = text.match(/GEO2:([A-Za-z0-9+/=\s]+)/);
+  if (!m) throw new Error("Kein Datencode gefunden.");
+  const bin = atob(m[1].replace(/\s+/g, ""));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+}
+function download(name, content, type) {
+  const a = el("a", { href: URL.createObjectURL(new Blob([content], { type })), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const safeName = s => (s || "").trim().replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, "_").replace(/^_+|_+$/g, "");
+
+/* ---------- Zustand (nur lokal im Browser) ----------
+   Expertenseite:  cats[n] = { m: [r, r, …], note }
+   Interviewmodus: cats[n] = { m: [...], cat, note, prio, preM: [...], preNote } */
+let state = { name: "", id: "", date: "", cats: {}, final: "", preName: "", preDate: "", preFinal: "" };
+function load() { try { const raw = localStorage.getItem(STORE_KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) {} }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} updateProgress(); }
+function cs(n) {
+  const cat = ALL_CATS.find(c => c.n === n);
+  const s = state.cats[n] || (state.cats[n] = {});
+  if (!Array.isArray(s.m)) s.m = cat.m.map(() => "");
+  if (s.note == null) s.note = "";
+  if (s.change == null) s.change = "";
+  return s;
+}
+/* Kategoriebewertung: im Interview die direkt gesetzte, sonst aus den Merkmalen */
+function catRating(n) { const s = cs(n); return (IV && s.cat) ? s.cat : aggregate(s.m); }
+
+/* ---------- Aufbau ---------- */
+function build() {
+  const nav = document.getElementById("nav"), main = document.getElementById("main");
+  AREAS.forEach(area => {
+    nav.append(el("li", null, el("a", { href: "#" + area.id, "data-target": area.id },
+      el("span", { class: "navnum" }, area.nav),
+      el("span", { class: "navtitle" }, area.title.replace("Inhalt: ", "")),
+      el("span", { class: "navcount", "data-count": area.id }))));
+    const sec = el("section", { class: "area", id: area.id }, el("h2", null, area.nav + "  " + area.title));
+    if (area.note) sec.append(el("p", { class: "area-note" }, area.note));
+    area.groups.forEach(g => {
+      if (g.title) sec.append(el("h3", { class: "sub" }, g.title));
+      g.cats.forEach(cat => sec.append(buildCat(cat)));
+    });
+    main.append(sec);
+  });
+
+  const fin = el("textarea", { id: "finalNote", "aria-label": "Weitere Anmerkungen" });
+  if (IV) {
+    main.append(el("section", { class: "panel" }, el("h2", null, "Abschluss"),
+      el("p", null, "Priorisierung und Begründung, fehlende Merkmale oder Rahmenbedingungen, sonstige Notizen."),
+      el("div", { id: "preFinal" }), fin));
+  } else {
+    const nameIn = el("input", { type: "text", id: "exName", placeholder: "Ihr Name", "aria-label": "Ihr Name" });
+    main.append(el("section", { class: "panel", id: "senden" },
+      el("h2", null, "Weitere Anmerkungen und Antworten senden"),
+      el("p", null, "Fehlen aus Ihrer Sicht wichtige Merkmale oder Rahmenbedingungen? (optional)"), fin,
+      el("div", { class: "row" }, el("label", { class: "inline" }, "Name", nameIn)),
+      el("p", { style: "margin-top:0.8rem" }, "Laden Sie Ihre Antworten herunter und hängen Sie die Datei an Ihre Mail an mich. Alternativ können Sie die Antworten kopieren und direkt in die Mail einfügen."),
+      el("div", { class: "row" },
+        el("button", { type: "button", class: "primary", "data-act": "download" }, "Antworten herunterladen"),
+        el("button", { type: "button", "data-act": "copy" }, "Antworten kopieren"))));
+  }
+}
+
+function buildCat(cat) {
+  const card = el("article", { class: "card", id: "k" + cat.n },
+    el("div", { class: "card-head" },
+      el("span", { class: "num" }, String(cat.n)),
+      el("span", { class: "cat-title" }, cat.name),
+      el("span", { class: "cat-short" }, cat.short)),
+    el("div", { class: "mhead" },
+      el("span", null, cat.context ? "Kontextfaktor" : "Merkmal"),
+      el("span", { class: "sep" }, cat.context ? "Zusammenhang mit der Sichtbarkeit" : "Optimierungsmöglichkeit"),
+      el("span", null, "Übertragbar auf Studiengangsseiten?")));
+
+  cat.m.forEach(([name, text], i) => {
+    const opts = el("div", { class: "opts", role: "group", "aria-label": "Übertragbarkeit: " + name });
+    RATINGS.forEach(r => opts.append(el("button", {
+      type: "button", class: "opt " + r.k, "data-n": cat.n, "data-i": i, "data-r": r.k, "aria-pressed": "false",
+      onclick: () => { const s = cs(cat.n); s.m[i] = s.m[i] === r.k ? "" : r.k; refreshCat(cat.n); save(); }
+    }, r.label)));
+    const right = el("div", { class: "rcell" }, opts);
+    if (IV) right.append(el("div", { class: "pre-m", "data-prem": cat.n + "-" + i }));
+    const row = el("div", { class: "mrow" },
+      el("div", { class: "m-name" }, name),
+      el("div", { class: "m-text sep" }, text),
+      right);
+    card.append(row);
+  });
+
+  const foot = el("div", { class: "card-foot" },
+    el("div", { class: "agg" },
+      el("span", { class: "lbl" }, IV ? "Kategorie aus Merkmalen:" : "Kategorie gesamt:"),
+      el("span", { class: "chip", "data-agg": cat.n }),
+      el("span", { class: "hint", "data-agghint": cat.n })));
+
+  if (IV) {
+    const ivc = el("div", { class: "ivcat" }, el("span", { class: "lbl", style: "font-size:0.9rem;font-weight:600;margin-right:0.2rem" }, "Kategorie im Interview:"));
+    RATINGS.forEach(r => ivc.append(el("button", {
+      type: "button", class: "opt " + r.k, "data-cat": cat.n, "data-r": r.k, "aria-pressed": "false",
+      onclick: () => { const s = cs(cat.n); s.cat = s.cat === r.k ? "" : r.k; refreshCat(cat.n); save(); }
+    }, r.label)));
+    ivc.append(el("button", { type: "button", class: "prio", "data-prio": cat.n, "aria-pressed": "false",
+      onclick: () => { const s = cs(cat.n); s.prio = !s.prio; refreshCat(cat.n); save(); } }, "★ priorisiert"));
+    foot.append(ivc, el("div", { class: "pre", "data-pre": cat.n }));
+  }
+
+  const ta = el("textarea", { rows: "2", "data-note": cat.n, "aria-label": "Begründung und Umsetzung zu Kategorie " + cat.n });
+  ta.addEventListener("input", () => { cs(cat.n).note = ta.value; save(); });
+  foot.append(el("div", { class: "prompt", "data-prompt": cat.n }), ta);
+  if (!IV) {
+    const tb = el("textarea", { rows: "2", "data-change": cat.n, "aria-label": "Änderungen oder Ergänzungen zu Kategorie " + cat.n });
+    tb.addEventListener("input", () => { cs(cat.n).change = tb.value; save(); });
+    foot.append(el("div", { class: "prompt", "data-prompt2": cat.n }), tb);
+  }
+  card.append(foot);
+  return card;
+}
+
+function refreshCat(n) {
+  const s = cs(n), cat = ALL_CATS.find(c => c.n === n);
+  document.querySelectorAll(`.opt[data-n="${n}"]`).forEach(b => b.setAttribute("aria-pressed", String(s.m[+b.dataset.i] === b.dataset.r)));
+  const a = aggregate(s.m), rated = s.m.filter(Boolean).length;
+  const chip = document.querySelector(`[data-agg="${n}"]`);
+  chip.className = "chip" + (a ? " " + a : ""); chip.textContent = a ? label(a) : "noch offen";
+  document.querySelector(`[data-agghint="${n}"]`).textContent =
+    rated ? `${rated} von ${cat.m.length} Merkmalen bewertet` + (IV ? "" : " · ergibt sich automatisch") : "ergibt sich aus Ihren Bewertungen oben";
+  const eff = catRating(n);
+  const prompt = document.querySelector(`[data-prompt="${n}"]`);
+  prompt.textContent = IV ? "Notiz im Interview" : PROMPTS[eff];
+  const prompt2 = document.querySelector(`[data-prompt2="${n}"]`);
+  if (prompt2) prompt2.textContent = PROMPTS2[eff];
+  if (IV) {
+    document.querySelectorAll(`.opt[data-cat="${n}"]`).forEach(b => b.setAttribute("aria-pressed", String(s.cat === b.dataset.r)));
+    const p = document.querySelector(`[data-prio="${n}"]`); p.setAttribute("aria-pressed", String(!!s.prio));
+    cat.m.forEach((_, i) => {
+      const pm = document.querySelector(`[data-prem="${n}-${i}"]`);
+      const pr = (s.preM || [])[i];
+      pm.textContent = s.preM ? "Vorab: " + (pr ? label(pr) : "nicht bewertet") : "";
+    });
+    const pre = document.querySelector(`[data-pre="${n}"]`);
+    pre.replaceChildren();
+    if (s.preM) {
+      const pa = aggregate(s.preM);
+      pre.append(el("b", null, "Vorab: "), pa ? label(pa) : "nicht bewertet");
+      if (s.preNote) pre.append(el("div", { class: "pnote" }, "Begründung & Umsetzung: " + s.preNote));
+      if (s.preChange) pre.append(el("div", { class: "pnote" }, "Änderungen/Ergänzungen: " + s.preChange));
+      pre.style.display = "";
+    } else pre.style.display = "none";
+  }
+}
+function refreshAll() {
+  ALL_CATS.forEach(c => refreshCat(c.n));
+  document.querySelectorAll("[data-note]").forEach(t => t.value = cs(+t.dataset.note).note || "");
+  document.querySelectorAll("[data-change]").forEach(t => t.value = cs(+t.dataset.change).change || "");
+  document.getElementById("finalNote").value = state.final || "";
+  const pf = document.getElementById("preFinal");
+  if (pf) { pf.replaceChildren(); if (state.preFinal) pf.append(el("div", { class: "pre" }, el("b", null, "Vorab: "), el("div", { class: "pnote" }, state.preFinal))); }
+  updateProgress();
+}
+function updateProgress() {
+  const mDone = ALL_CATS.reduce((s, c) => s + cs(c.n).m.filter(Boolean).length, 0);
+  let txt = `${mDone}/${M_TOTAL} Merkmale bewertet`;
+  if (IV) txt = `${ALL_CATS.filter(c => catRating(c.n)).length}/27 Kategorien · ${mDone}/${M_TOTAL} Merkmale · ${ALL_CATS.filter(c => cs(c.n).prio).length} priorisiert`;
+  document.getElementById("progress").textContent = txt;
+  AREAS.forEach(a => {
+    const cats = a.groups.flatMap(g => g.cats);
+    const tot = cats.reduce((s, c) => s + c.m.length, 0), done = cats.reduce((s, c) => s + cs(c.n).m.filter(Boolean).length, 0);
+    const node = document.querySelector(`[data-count="${a.id}"]`);
+    node.textContent = `${done}/${tot}`; node.classList.toggle("done", done === tot);
+  });
+}
+
+/* ---------- Export Expertenseite ---------- */
+function expertText() {
+  const L = ["GEO-Framework für Studiengangsseiten – Vorabbewertung", "Name: " + (state.name || "–"), "Stand: " + today(), ""];
+  ALL_CATS.forEach(c => {
+    const s = cs(c.n);
+    L.push(`${c.n} ${c.name}`, "Kategorie gesamt: " + (label(aggregate(s.m)) || "–"));
+    c.m.forEach(([name], i) => L.push(`  - ${name}: ${label(s.m[i]) || "–"}`));
+    if (s.note.trim()) L.push("Begründung & Umsetzung: " + s.note.trim());
+    if (s.change.trim()) L.push("Änderungen oder Ergänzungen: " + s.change.trim());
+    L.push("");
+  });
+  L.push("Weitere Anmerkungen: " + ((state.final || "").trim() || "–"), "");
+  const data = { v: 2, name: state.name || "", date: today(), final: state.final || "",
+    cats: Object.fromEntries(ALL_CATS.map(c => [c.n, { m: cs(c.n).m, note: cs(c.n).note, change: cs(c.n).change }])) };
+  L.push("Datencode (bitte nicht verändern):", encodeData(data), "");
+  return L.join("\n");
+}
+
+/* ---------- Export Interviewmodus ---------- */
+function ivMarkdown() {
+  const esc = t => (t || "").replace(/\|/g, "/").replace(/\s*\n\s*/g, " ");
+  const L = ["# Interviewprotokoll GEO-Framework", "",
+    `- Kennung: ${state.id || "–"}`, `- Datum: ${state.date || "–"}`,
+    `- Vorab-Antworten: ${state.preDate ? "ja (" + state.preDate + ")" : "nein"}`, "",
+    "## Kategorien", "",
+    "| Nr | Kategorie | Vorab (aus Merkmalen) | Vorab: Begründung & Umsetzung | Vorab: Änderungen/Ergänzungen | Interview | Quelle Interview | Priorisiert | Interview-Notiz |",
+    "|---|---|---|---|---|---|---|---|---|"];
+  ALL_CATS.forEach(c => {
+    const s = cs(c.n);
+    L.push(`| ${c.n} | ${c.name} | ${s.preM ? label(aggregate(s.preM)) || "–" : "–"} | ${esc(s.preNote)} | ${esc(s.preChange)} | ${label(catRating(c.n)) || "–"} | ${s.cat ? "direkt" : (aggregate(s.m) ? "Merkmale" : "")} | ${s.prio ? "ja" : ""} | ${esc(s.note)} |`);
+  });
+  L.push("", "## Merkmale", "", "| Nr | Merkmal | Vorab | Interview |", "|---|---|---|---|");
+  ALL_CATS.forEach(c => c.m.forEach(([name], i) => {
+    const s = cs(c.n);
+    L.push(`| ${c.n}.${i + 1} | ${name} | ${label((s.preM || [])[i]) || "–"} | ${label(s.m[i]) || "–"} |`);
+  }));
+  L.push("", "## Abschluss", "", "Vorab: " + (state.preFinal || "–"), "", "Interview: " + (state.final || "–"), "");
+  return L.join("\n");
+}
+function ivCsv() {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["Kennung", "Datum", "Ebene", "Nr", "Bereich", "Kategorie", "Merkmal", "Vorab", "Vorab: Begründung & Umsetzung", "Vorab: Änderungen/Ergänzungen", "Interview", "Quelle Interview", "Priorisiert", "Interview-Notiz"]];
+  AREAS.forEach(a => a.groups.forEach(g => g.cats.forEach(c => {
+    const s = cs(c.n);
+    rows.push([state.id, state.date, "Kategorie", c.n, a.title, c.name, "", s.preM ? label(aggregate(s.preM)) : "", s.preNote || "", s.preChange || "",
+      label(catRating(c.n)), s.cat ? "direkt" : (aggregate(s.m) ? "Merkmale" : ""), s.prio ? "ja" : "", s.note]);
+    c.m.forEach(([name], i) => rows.push([state.id, state.date, "Merkmal", `${c.n}.${i + 1}`, a.title, c.name, name,
+      label((s.preM || [])[i]), "", "", label(s.m[i]), "", "", ""]));
+  })));
+  rows.push([state.id, state.date, "Abschluss", "", "", "", "", "", state.preFinal || "", "", "", "", "", state.final || ""]);
+  return "﻿" + rows.map(r => r.map(q).join(";")).join("\r\n");
+}
+const ivBase = () => `GEO-Interview_${safeName(state.id) || "ohne-Kennung"}_${state.date || "ohne-Datum"}`;
+
+function importData(text) {
+  const d = decodeData(text);
+  if (!d || !d.cats) throw new Error("Datencode ist unvollständig.");
+  ALL_CATS.forEach(c => {
+    const src = d.cats[c.n] || {}, s = cs(c.n);
+    s.preM = c.m.map((_, i) => (src.m || [])[i] || "");
+    s.preNote = src.note || "";
+    s.preChange = src.change || "";
+    s.m = c.m.map((_, i) => s.m[i] || s.preM[i]);   // Vorab-Bewertung als Startwert, im Interview bestätigen oder ändern
+  });
+  state.preName = d.name || ""; state.preDate = d.date || ""; state.preFinal = d.final || "";
+  save(); refreshAll();
+  return d;
+}
+
+/* ---------- Navigation ---------- */
+function setupNavHighlight() {
+  const links = [...document.querySelectorAll("nav.side a")];
+  const obs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) links.forEach(l => l.classList.toggle("active", l.dataset.target === en.target.id));
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  AREAS.forEach(a => obs.observe(document.getElementById(a.id)));
+}
+
+/* ---------- Start ---------- */
+if (IV) document.body.classList.add("interview");
+load(); build(); refreshAll(); setupNavHighlight();
+document.getElementById("finalNote").addEventListener("input", e => { state.final = e.target.value; save(); });
+document.querySelectorAll('[data-act="copy"]').forEach(b => b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(IV ? ivMarkdown() : expertText()); toast(IV ? "Protokoll kopiert" : "Antworten kopiert – jetzt in die Mail einfügen"); }
+  catch (e) { toast("Kopieren nicht möglich – bitte herunterladen"); }
+}));
+
+if (!IV) {
+  const nameIn = document.getElementById("exName");
+  nameIn.value = state.name || "";
+  nameIn.addEventListener("input", () => { state.name = nameIn.value; save(); });
+  document.querySelectorAll('[data-act="download"]').forEach(b => b.addEventListener("click", () => {
+    const n = safeName(state.name);
+    download(`GEO-Framework_Antworten${n ? "_" + n : ""}.txt`, expertText(), "text/plain;charset=utf-8");
+    toast("Datei gespeichert – bitte an die Mail anhängen");
+  }));
+} else {
+  const id = document.getElementById("ivId"), date = document.getElementById("ivDate");
+  id.value = state.id || ""; date.value = state.date || today(); state.date = date.value;
+  id.addEventListener("input", () => { state.id = id.value; save(); });
+  date.addEventListener("input", () => { state.date = date.value; save(); });
+  document.getElementById("btnMd").onclick = () => download(ivBase() + ".md", ivMarkdown(), "text/markdown;charset=utf-8");
+  document.getElementById("btnCsv").onclick = () => download(ivBase() + ".csv", ivCsv(), "text/csv;charset=utf-8");
+
+  const panel = document.getElementById("importPanel"), msg = document.getElementById("importMsg");
+  const tx = document.getElementById("importText"), file = document.getElementById("importFile");
+  document.getElementById("btnImport").onclick = () => { panel.classList.add("show"); msg.textContent = ""; panel.scrollIntoView(); };
+  document.getElementById("btnImportClose").onclick = () => panel.classList.remove("show");
+  file.addEventListener("change", async () => { if (file.files[0]) tx.value = await file.files[0].text(); });
+  document.getElementById("btnImportGo").onclick = () => {
+    try {
+      const d = importData(tx.value);
+      const n = ALL_CATS.reduce((s, c) => s + ((d.cats[c.n] || {}).m || []).filter(Boolean).length, 0);
+      msg.className = "msg"; msg.textContent = `Geladen: ${d.name || "ohne Namen"}, Stand ${d.date || "–"}, ${n} von ${M_TOTAL} Merkmalen bewertet.`;
+      tx.value = ""; file.value = "";
+    } catch (e) { msg.className = "msg err"; msg.textContent = "Laden fehlgeschlagen: " + e.message; }
+  };
+
+  const reset = document.getElementById("btnReset");
+  reset.onclick = () => {
+    if (!reset.classList.contains("armed")) {
+      reset.classList.add("armed"); reset.textContent = "Löschen?";
+      setTimeout(() => { reset.classList.remove("armed"); reset.textContent = "Reset"; }, 3000);
+      return;
+    }
+    state = { name: "", id: "", date: today(), cats: {}, final: "", preName: "", preDate: "", preFinal: "" };
+    save(); id.value = ""; date.value = state.date; refreshAll();
+    reset.classList.remove("armed"); reset.textContent = "Reset";
+    toast("Interviewdaten gelöscht");
+  };
+}
+</script>
+</body>
+</html>

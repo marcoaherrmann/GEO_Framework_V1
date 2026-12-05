@@ -169,8 +169,10 @@
     <label class="iv-only">Datum <input id="ivDate" type="date"></label>
     <span class="progress" id="progress"></span>
     <span class="spacer"></span>
+    <button type="button" class="ex-only" data-act="upload">Zwischenstand laden</button>
     <button type="button" class="ex-only" data-act="copy">Antworten kopieren</button>
-    <button type="button" class="ex-only primary" data-act="download">Antworten herunterladen</button>
+    <button type="button" class="ex-only primary" data-act="download">Antworten speichern</button>
+    <input type="file" id="exFile" accept=".txt,.md,text/plain" hidden>
     <button type="button" class="iv-only" id="btnImport">Vorab laden</button>
     <button type="button" class="iv-only" data-act="copy">Kopieren</button>
     <button type="button" class="iv-only" id="btnMd">Markdown</button>
@@ -188,6 +190,7 @@
         <p>Studieninteressierte stellen ihre Fragen zur Studienwahl zunehmend Systemen wie ChatGPT. Diese Systeme beantworten sie direkt und stützen sich dabei auf Webseiten. In meiner Masterarbeit untersuche ich, welche Merkmale von Studiengangsseiten für die Sichtbarkeit in ChatGPT relevant sein können.</p>
         <p>Das Framework auf dieser Seite fasst die Befunde aus 37 empirischen Studien in 27 Kategorien zusammen. Keine dieser Studien untersucht Studiengangsseiten. Deshalb möchte ich mit Ihnen besprechen, was davon auf Studiengangsseiten übertragbar ist.</p>
         <p>Bitte bewerten Sie vor dem Interview die Merkmale, die Sie beurteilen können, und notieren Sie je Kategorie kurz Begründung und Umsetzungsidee. Die Bewertung der Kategorie ergibt sich automatisch aus Ihren Angaben. Das dauert etwa 20 Minuten. Ihre Eingaben werden automatisch in Ihrem Browser gespeichert. Am Ende können Sie die Antworten herunterladen und mir vor dem Interview per Mail zukommen lassen, damit wir darüber sprechen können.</p>
+        <p>Wenn Sie an einem anderen Gerät oder in einem anderen Browser weitermachen möchten, speichern Sie Ihre Antworten als Datei und öffnen sie dort über „Zwischenstand laden“.</p>
       </div>
     </div>
     <div class="questions">
@@ -841,10 +844,11 @@ function build() {
       el("h2", null, "Weitere Anmerkungen und Antworten senden"),
       el("p", null, "Fehlen aus Ihrer Sicht wichtige Merkmale oder Rahmenbedingungen? (optional)"), fin,
       el("div", { class: "row" }, el("label", { class: "inline" }, "Name", nameIn)),
-      el("p", { style: "margin-top:0.8rem" }, "Laden Sie Ihre Antworten herunter und hängen Sie die Datei an Ihre Mail an mich. Alternativ können Sie die Antworten kopieren und direkt in die Mail einfügen."),
+      el("p", { style: "margin-top:0.8rem" }, "Speichern Sie Ihre Antworten als Datei und hängen Sie sie an Ihre Mail an mich. Alternativ können Sie die Antworten kopieren und direkt in die Mail einfügen."),
       el("div", { class: "row" },
-        el("button", { type: "button", class: "primary", "data-act": "download" }, "Antworten herunterladen"),
-        el("button", { type: "button", "data-act": "copy" }, "Antworten kopieren"))));
+        el("button", { type: "button", class: "primary", "data-act": "download" }, "Antworten speichern"),
+        el("button", { type: "button", "data-act": "copy" }, "Antworten kopieren"),
+        el("button", { type: "button", "data-act": "upload" }, "Zwischenstand laden"))));
   }
 }
 
@@ -1051,9 +1055,39 @@ if (!IV) {
   document.querySelectorAll('[data-act="download"]').forEach(b => b.addEventListener("click", () => {
     const n = safeName(state.name);
     download(`GEO-Framework_Antworten${n ? "_" + n : ""}.txt`, expertText(), "text/plain;charset=utf-8");
-    toast("Datei gespeichert – bitte an die Mail anhängen");
+    toast("Datei gespeichert");
   }));
-} else {
+
+  /* Zwischenstand laden: stellt den Stand aus einer gespeicherten Datei wieder her */
+  const exFile = document.getElementById("exFile");
+  document.querySelectorAll('[data-act="upload"]').forEach(b => b.addEventListener("click", () => { exFile.value = ""; exFile.click(); }));
+  exFile.addEventListener("change", async () => {
+    const f = exFile.files[0]; if (!f) return;
+    try {
+      const d = decodeData(await f.text());
+      if (!d || !d.cats) throw new Error();
+      const hasData = ALL_CATS.some(c => cs(c.n).m.some(Boolean) || cs(c.n).note || cs(c.n).change);
+      if (hasData && !confirmLoad()) return;
+      state.name = d.name || state.name || ""; state.final = d.final || "";
+      ALL_CATS.forEach(c => {
+        const src = d.cats[c.n] || {};
+        state.cats[c.n] = { m: c.m.map((_, i) => (src.m || [])[i] || ""), note: src.note || "", change: src.change || "" };
+      });
+      save(); refreshAll();
+      nameIn.value = state.name;
+      toast("Zwischenstand geladen");
+    } catch (e) { toast("Die Datei enthält keinen gültigen Zwischenstand"); }
+  });
+}
+/* Vorhandene Eingaben nur nach zweitem Klick überschreiben */
+function confirmLoad() {
+  if (confirmLoad.armed) { confirmLoad.armed = false; return true; }
+  confirmLoad.armed = true;
+  toast("Hier sind schon Eingaben vorhanden – zum Überschreiben die Datei erneut laden");
+  setTimeout(() => confirmLoad.armed = false, 15000);
+  return false;
+}
+if (IV) {
   const id = document.getElementById("ivId"), date = document.getElementById("ivDate");
   id.value = state.id || ""; date.value = state.date || today(); state.date = date.value;
   id.addEventListener("input", () => { state.id = id.value; save(); });

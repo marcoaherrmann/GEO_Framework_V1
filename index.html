@@ -350,6 +350,20 @@
   .iv-mname { line-height: 1.4; }
   .iv-mnote { color: #33383d; background: #f1f6fa; border-left: 3px solid var(--accent); padding: 0.25rem 0.55rem; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.86rem; }
   .iv-mnone { color: #b0b6bc; padding: 0.25rem 0; }
+  .iv-mright { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; flex: none; }
+  button.iv-mchip { cursor: pointer; font: inherit; font-size: 0.82rem; }
+  button.iv-mchip:hover { filter: brightness(1.08); box-shadow: 0 0 0 2px #b9cfe0; }
+  button.iv-mchip[aria-expanded="true"] { box-shadow: 0 0 0 2px #0b2f5b; }
+  .iv-mchg { font-size: 0.74rem; color: #8a5a10; font-weight: 700; white-space: nowrap; }
+  .iv-m.changed { background: #fdf6e7; }
+  button.iv-help { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%;
+    border: 2px solid var(--accent); color: var(--accent); background: #fff; font: 700 0.75rem/1 Georgia, serif; font-style: italic; vertical-align: middle; cursor: help; }
+  button.iv-help[aria-expanded="true"] { background: #0b2f5b; border-color: #0b2f5b; color: #fff; }
+  .iv-mhelp { grid-column: 1 / -1; font-size: 0.86rem; background: #fff; border: 2px solid #0b2f5b; border-radius: 8px; padding: 0.4rem 0.7rem; }
+  .iv-mhelp b { color: #0b2f5b; }
+  .iv-medit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; padding: 0.2rem 0 0.35rem; }
+  .iv-medit .opt { font-size: 0.8rem; padding: 0.28rem 0.6rem; }
+  .iv-mreset { font-size: 0.8rem; padding: 0.28rem 0.6rem; border: 1px dashed #9aa4ad; background: #fff; }
   .iv-catnote { margin-top: 0.5rem; }
   .iv-final { margin-top: 1.2rem; }
   @media (max-width: 1100px) {
@@ -1647,7 +1661,21 @@ const ivc = n => iv.cats[n] || (iv.cats[n] = { r: "", note: "", prio: false, fla
 const preCat = n => (iv.pre && iv.pre.cats && iv.pre.cats[n]) || {};
 const preAgg = n => iv.pre ? aggregate(preCat(n).m || []) : "";
 const preNotes = n => (preCat(n).mn || []).filter(t => (t || "").trim()).length + ((preCat(n).change || "").trim() ? 1 : 0) + ((preCat(n).note || "").trim() ? 1 : 0);
-const ivChanged = n => !!iv.pre && ivc(n).r !== preAgg(n);
+/* Merkmale im Interview: mo = { Index: Bewertung } überschreibt die Vorab-Bewertung */
+const preM = (n, i) => (preCat(n).m || [])[i] || "";
+const effM = (n, i) => { const mo = ivc(n).mo || {}; return i in mo ? mo[i] : preM(n, i); };
+const mChanged = (n, i) => !!iv.pre && i in (ivc(n).mo || {}) && ivc(n).mo[i] !== preM(n, i);
+const anyMChanged = n => ALL_CATS.find(c => c.n === n).m.some((_, i) => mChanged(n, i));
+const ivChanged = n => !!iv.pre && (ivc(n).r !== preAgg(n) || anyMChanged(n));
+const ivOpenEd = new Set(), ivOpenHelp = new Set();
+function setMerkmal(n, i, r) {
+  const s = ivc(n); s.mo = s.mo || {};
+  if (iv.pre && r === preM(n, i)) delete s.mo[i]; else s.mo[i] = r;
+  const c = ALL_CATS.find(x => x.n === n);
+  s.r = aggregate(c.m.map((_, k) => effM(n, k)));   // Kategorie im Interview folgt den Merkmalen
+  ivOpenEd.delete(n + "-" + i);
+  ivSave(); ivRender();
+}
 /* Filter: nach Vorab-Bewertung (ohne Vorab-Datei nach Interview-Bewertung); "flag" = vom Interviewer markiert; mehrere Filter = ODER */
 const FILTERS = [["", "noch nicht bewertet"], ["ok", "übertragbar"], ["part", "teilweise"], ["no", "nicht übertragbar"], ["na", "nicht beurteilbar"], ["flag", "⚑ markiert"]];
 const filterVal = n => iv.pre ? preAgg(n) : ivc(n).r;
@@ -1790,7 +1818,8 @@ function ivRenderRow(n) {
   /* Interview-Spalte */
   document.querySelectorAll(`[data-ivr="${n}"]`).forEach(b => b.setAttribute("aria-pressed", String(s.r === b.dataset.r)));
   const chg = document.querySelector(`[data-ivchg="${n}"]`);
-  chg.textContent = ivChanged(n) ? `geändert (vorab: ${pa ? IV_LABEL[pa] : "nicht bewertet"})` : "";
+  const mc = c.m.filter((_, i) => mChanged(n, i)).length;
+  chg.textContent = !ivChanged(n) ? "" : (s.r !== pa ? `geändert (vorab: ${pa ? IV_LABEL[pa] : "nicht bewertet"})` : "") + (mc ? (s.r !== pa ? " · " : "") + (mc === 1 ? "1 Merkmal geändert" : mc + " Merkmale geändert") : "");
   document.querySelector(`[data-ivitem="${n}"]`).classList.toggle("changed", ivChanged(n));
   document.querySelector(`[data-ivchgflag="${n}"]`).textContent = ivChanged(n) ? "geändert" : "";
   const note = document.querySelector(`[data-ivnote="${n}"]`);
@@ -1800,16 +1829,24 @@ function ivRenderRow(n) {
   document.querySelector(`[data-ivitem="${n}"]`).classList.toggle("flagged", !!s.flag);
   /* Details: Merkmale mit Vorab-Bewertung und Bemerkungen (nur lesen) */
   const det = document.querySelector(`[data-ivdet="${n}"]`);
-  /* links Merkmal mit Vorab-Bewertung, rechts die Bemerkung dazu */
+  /* links Merkmal mit Bewertung (Klick = ändern), rechts die Bemerkung dazu; ⓘ = Hilfetext */
   det.replaceChildren(
-    el("div", { class: "iv-m iv-mhead" }, el("span", null, c.context ? "Kontextfaktor · Vorab" : "Merkmal · Vorab"), el("span", null, "Bemerkung vorab")),
+    el("div", { class: "iv-m iv-mhead" }, el("span", null, (c.context ? "Kontextfaktor" : "Merkmal") + " · Bewertung (Klick zum Ändern)"), el("span", null, "Bemerkung vorab")),
     ...c.m.map(([name], i) => {
-      const r = (pc.m || [])[i], b = ((pc.mn || [])[i] || "").trim();
-      return el("div", { class: "iv-m" },
-        el("div", { class: "iv-mleft" },
-          el("span", { class: "iv-mname" }, `${n}.${i + 1} ${name}`),
-          el("span", { class: "chip" + (r ? " " + r : "") }, r ? IV_LABEL[r] : "–")),
-        b ? el("div", { class: "iv-mnote" }, b) : el("div", { class: "iv-mnone" }, "–"));
+      const key = n + "-" + i, r = effM(n, i), b = ((pc.mn || [])[i] || "").trim(), help = HELP[n] && HELP[n][i];
+      const chip = el("button", { type: "button", class: "chip iv-mchip" + (r ? " " + r : ""), "data-ivm": key, "aria-expanded": String(ivOpenEd.has(key)), title: "Bewertung ändern",
+        onclick: () => { ivOpenEd.has(key) ? ivOpenEd.delete(key) : ivOpenEd.add(key); ivRenderRow(n); } }, (r ? IV_LABEL[r] : "nicht bewertet") + " ✎");
+      const nameEl = el("span", { class: "iv-mname" }, `${n}.${i + 1} ${name}`);
+      if (help) nameEl.append(" ", el("button", { type: "button", class: "iv-help", "data-ivhelp": key, "aria-expanded": String(ivOpenHelp.has(key)), "aria-label": "Hilfe zu " + name,
+        onclick: () => { ivOpenHelp.has(key) ? ivOpenHelp.delete(key) : ivOpenHelp.add(key); ivRenderRow(n); } }, "i"));
+      const left = el("div", { class: "iv-mleft" }, nameEl, el("div", { class: "iv-mright" }, chip,
+        mChanged(n, i) ? el("div", { class: "iv-mchg" }, `geändert (vorab: ${preM(n, i) ? IV_LABEL[preM(n, i)] : "nicht bewertet"})`) : null));
+      const row = el("div", { class: "iv-m" + (mChanged(n, i) ? " changed" : "") }, left, b ? el("div", { class: "iv-mnote" }, b) : el("div", { class: "iv-mnone" }, "–"));
+      if (help && ivOpenHelp.has(key)) row.append(el("div", { class: "iv-mhelp" }, el("b", null, "Was ist gemeint? "), help));
+      if (ivOpenEd.has(key)) row.append(el("div", { class: "iv-medit" },
+        ...RATINGS.map(x => el("button", { type: "button", class: "opt " + x.k, "data-ivset": key, "data-r": x.k, "aria-pressed": String(r === x.k), onclick: () => setMerkmal(n, i, x.k) }, IV_LABEL[x.k])),
+        iv.pre ? el("button", { type: "button", class: "iv-mreset", onclick: () => setMerkmal(n, i, preM(n, i)) }, "zurück auf Vorab") : null));
+      return row;
     }));
   const ch = (pc.change || "").trim(), old = (pc.note || "").trim();
   if (old) det.append(el("div", { class: "iv-mnote iv-catnote" }, el("b", null, "Begründung (Kategorie): "), old));
@@ -1857,10 +1894,10 @@ function ivMarkdown2() {
     L.push(`| ${c.n} | ${c.name} | ${iv.pre ? (pa ? IV_LABEL[pa] : "nicht bewertet") : "–"} | ${s.r ? IV_LABEL[s.r] : "–"} | ${ivChanged(c.n) ? "ja" : ""} | ${s.flag ? "ja" : ""} | ${s.prio ? "ja" : ""} | ${e(s.note)} |`);
   });
   if (iv.pre) {
-    L.push("", "## Vorab-Bewertung je Merkmal", "", "| Nr | Merkmal | Vorab | Bemerkung |", "|---|---|---|---|");
+    L.push("", "## Merkmale", "", "| Nr | Merkmal | Vorab | Interview | Geändert | Bemerkung vorab |", "|---|---|---|---|---|---|");
     ALL_CATS.forEach(c => c.m.forEach(([name], i) => {
-      const pc = preCat(c.n);
-      L.push(`| ${c.n}.${i + 1} | ${name} | ${(pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "–"} | ${e((pc.mn || [])[i])} |`);
+      const pc = preCat(c.n), em = effM(c.n, i);
+      L.push(`| ${c.n}.${i + 1} | ${name} | ${(pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "–"} | ${em ? IV_LABEL[em] : "–"} | ${mChanged(c.n, i) ? "ja" : ""} | ${e((pc.mn || [])[i])} |`);
     }));
     const ch = ALL_CATS.filter(c => (preCat(c.n).change || "").trim());
     if (ch.length) { L.push("", "## Vorab: Änderungen oder Ergänzungen je Kategorie", ""); ch.forEach(c => L.push(`- ${c.n} ${c.name}: ${e(preCat(c.n).change)}`)); }
@@ -1875,8 +1912,8 @@ function ivCsv2() {
     const s = ivc(c.n), pa = preAgg(c.n), pc = preCat(c.n);
     rows.push([iv.id, iv.date, "Kategorie", c.n, a.title, c.name, "", iv.pre ? (pa ? IV_LABEL[pa] : "nicht bewertet") : "", s.r ? IV_LABEL[s.r] : "",
       ivChanged(c.n) ? "ja" : "", s.flag ? "ja" : "", s.prio ? "ja" : "", s.note, pc.change || ""]);
-    if (iv.pre) c.m.forEach(([name], i) => rows.push([iv.id, iv.date, "Merkmal", `${c.n}.${i + 1}`, a.title, c.name, name,
-      (pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "", "", "", "", "", "", (pc.mn || [])[i] || ""]));
+    c.m.forEach(([name], i) => { const em = effM(c.n, i); if (iv.pre || em) rows.push([iv.id, iv.date, "Merkmal", `${c.n}.${i + 1}`, a.title, c.name, name,
+      (pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "", em ? IV_LABEL[em] : "", mChanged(c.n, i) ? "ja" : "", "", "", "", (pc.mn || [])[i] || ""]); });
   })));
   rows.push([iv.id, iv.date, "Abschluss", "", "", "", "", "", "", "", "", "", iv.final || "", iv.pre ? iv.pre.final || "" : ""]);
   return "﻿" + rows.map(r => r.map(q).join(";")).join("\r\n");

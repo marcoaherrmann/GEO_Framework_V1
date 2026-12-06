@@ -282,6 +282,47 @@
   dialog#saveDlg ul { margin: 0 0 1rem; padding: 0.5rem 0.8rem 0.5rem 1.8rem; max-height: 11rem; overflow: auto; background: #fbeeee; border-radius: 6px; font-size: 0.88rem; }
   dialog#saveDlg button.warn { background: #c0262d; border-color: #c0262d; color: #fff; }
 
+
+  /* ---------- Interviewmodus: Gesprächsübersicht ---------- */
+  header.top[hidden], .layout[hidden] { display: none !important; }
+  #ivApp { padding-top: 1rem; padding-bottom: 3rem; }
+  .iv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.2rem 0 0.8rem; }
+  .iv-preinfo { font-size: 0.92rem; color: var(--muted); }
+  .iv-filter { display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
+  .iv-filter button[aria-pressed="true"] { background: #0b2f5b; border-color: #0b2f5b; color: #fff; }
+  .iv-row { display: grid; grid-template-columns: 2rem minmax(0, 1.25fr) 10.5rem 17rem minmax(0, 1fr) 2.2rem; gap: 0.9rem; align-items: start; padding: 0.7rem 0.9rem; }
+  .iv-legend { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-top: 0; padding-bottom: 0.3rem; }
+  .iv-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 0.5rem; }
+  .iv-item[hidden] { display: none; }
+  .iv-row.changed { background: #fdf6e7; border-radius: var(--radius); }
+  .iv-num { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
+  .iv-name { display: flex; align-items: flex-start; gap: 0.35rem; font-weight: 650; line-height: 1.35; }
+  .iv-toggle { flex: none; border: 0; background: transparent; padding: 0 0.2rem; font-size: 0.95rem; color: var(--accent); line-height: 1.4; }
+  .iv-short { font-size: 0.88rem; color: var(--muted); margin-top: 0.2rem; padding-left: 1.45rem; }
+  .iv-pre .chip { margin-bottom: 0.25rem; }
+  .iv-cnt { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+  .iv-hasnote { color: var(--accent); font-weight: 600; }
+  .iv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.4rem; padding-bottom: 4px; }
+  .iv-btns .opt { font-size: 0.78rem; padding: 0.25rem 0.3rem; }
+  .iv-chg { font-size: 0.78rem; color: #8a5a10; font-weight: 600; margin-top: 0.3rem; }
+  textarea.iv-note { min-height: 34px; height: 34px; resize: none; overflow: hidden; padding: 0.35rem 0.5rem; font-size: 0.9rem; line-height: 1.4; }
+  .iv-star { border: 1px solid var(--line); background: #fff; color: #c5c9ce; font-size: 1.15rem; line-height: 1; padding: 0.3rem 0.4rem; border-radius: 6px; }
+  .iv-star[aria-pressed="true"] { color: #c9a227; border-color: #c9a227; background: #fbf3d5; }
+  .iv-det { padding: 0.1rem 0.9rem 0.8rem calc(0.9rem + 2rem + 0.9rem + 1.45rem); border-top: 1px dashed var(--line); }
+  .iv-det[hidden] { display: none; }
+  .iv-m { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid #f0f0ec; font-size: 0.88rem; }
+  .iv-mname { flex: 1; min-width: 14rem; }
+  .iv-mnote { flex-basis: 100%; color: #33383d; background: #f6f9fb; border-left: 3px solid var(--accent); padding: 0.25rem 0.55rem; border-radius: 4px; white-space: pre-wrap; font-size: 0.86rem; }
+  .iv-catnote { margin-top: 0.5rem; }
+  .iv-final { margin-top: 1.2rem; }
+  @media (max-width: 1100px) {
+    .iv-legend { display: none; }
+    .iv-row { grid-template-columns: 2rem minmax(0, 1fr) 2.2rem; }
+    .iv-row > .iv-pre, .iv-row > .iv-now, .iv-row > .iv-note { grid-column: 2 / 3; }
+    .iv-row > .iv-star { grid-column: 3; grid-row: 1; }
+    .iv-det { padding-left: 0.9rem; }
+  }
+
   /* ---------- V2: PDF-Bericht ---------- */
   #bericht { display: none; }
   @page { size: A4; margin: 16mm 15mm 18mm; @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 9pt Arial; color: #5d6875; } }
@@ -1551,6 +1592,228 @@ function setupNavHighlight() {
   AREAS.forEach(a => obs.observe(document.getElementById(a.id)));
 }
 
+/* ==========================================================================
+   Interviewmodus (?interview): kompakte Gesprächsübersicht je Kategorie
+   - Vorab-Bewertung (aus der Datei des Experten, fest) | Interview-Bewertung (anpassbar, vorbelegt mit Vorab)
+   - Kurzbeschreibung aus dem Kurzframework, Stichpunkt-Notiz, Priorisierung
+   - Merkmale mit Vorab-Bewertung und Bemerkungen nur zum Nachlesen (aufklappbar)
+   ========================================================================== */
+const IV_KEY = "geo-framework-interview-v4";
+const IV_LABEL = { ok: "übertragbar", part: "teilweise", no: "nicht übertragbar", na: "nicht beurteilbar" };
+let iv = { id: "", date: "", pre: null, cats: {}, final: "", filter: "all" };
+
+function ivLoad() { try { const raw = localStorage.getItem(IV_KEY); if (raw) iv = Object.assign(iv, JSON.parse(raw)); } catch (e) {} }
+function ivSave() { try { localStorage.setItem(IV_KEY, JSON.stringify(iv)); } catch (e) {} ivProgress(); }
+const ivc = n => iv.cats[n] || (iv.cats[n] = { r: "", note: "", prio: false });
+const preCat = n => (iv.pre && iv.pre.cats && iv.pre.cats[n]) || {};
+const preAgg = n => iv.pre ? aggregate(preCat(n).m || []) : "";
+const preNotes = n => (preCat(n).mn || []).filter(t => (t || "").trim()).length + ((preCat(n).change || "").trim() ? 1 : 0) + ((preCat(n).note || "").trim() ? 1 : 0);
+const ivChanged = n => !!iv.pre && ivc(n).r !== preAgg(n);
+/* Zu besprechen: kritische Vorab-Bewertung oder Bemerkungen; ohne Vorab-Antworten alles */
+const toDiscuss = n => !iv.pre || ["part", "no"].includes(preAgg(n)) || preNotes(n) > 0 || ivChanged(n);
+
+function initInterview() {
+  document.body.classList.add("interview");
+  ivLoad();
+  if (!iv.date) iv.date = today();
+  document.querySelector("header.top").hidden = true;
+  document.querySelector(".layout").hidden = true;
+  const app = el("div", { class: "wrap", id: "ivApp" });
+  document.querySelector(".layout").after(app);
+  app.append(document.getElementById("importPanel"));   // vorhandenen Import-Bereich weiterverwenden
+
+  const head = el("div", { class: "iv-head" },
+    el("div", { id: "ivPreInfo", class: "iv-preinfo" }),
+    el("div", { class: "iv-filter", role: "group", "aria-label": "Filter" },
+      el("span", null, "Anzeigen:"),
+      ...[["all", "alle 27"], ["discuss", "nur zu besprechen"]].map(([k, t]) =>
+        el("button", { type: "button", "data-filter": k, onclick: () => { iv.filter = k; ivSave(); ivRender(); } }, t))));
+  const legend = el("div", { class: "iv-row iv-legend" },
+    el("span", null, "Nr"), el("span", null, "Kategorie"), el("span", null, "Vorab"),
+    el("span", null, "Im Interview"), el("span", null, "Notiz (Stichpunkte)"), el("span", { title: "priorisiert" }, "★"));
+  const list = el("div", { id: "ivList" });
+  const fin = el("textarea", { id: "ivFinal", rows: "3", placeholder: "Stichpunkte: Priorisierung, fehlende Merkmale, Sonstiges" });
+  fin.addEventListener("input", () => { iv.final = fin.value; ivSave(); });
+  const closing = el("section", { class: "panel iv-final" }, el("h2", null, "Abschluss"), el("div", { id: "ivPreFinal" }), fin);
+  app.append(head, legend, list, closing);
+
+  ALL_CATS.forEach(c => list.append(ivBuildRow(c)));
+
+  /* Leiste */
+  const id = document.getElementById("ivId"), date = document.getElementById("ivDate");
+  id.value = iv.id; date.value = iv.date;
+  id.addEventListener("input", () => { iv.id = id.value; ivSave(); });
+  date.addEventListener("input", () => { iv.date = date.value; ivSave(); });
+  document.getElementById("btnMd").onclick = () => download(ivFile() + ".md", ivMarkdown2(), "text/markdown;charset=utf-8");
+  document.getElementById("btnCsv").onclick = () => download(ivFile() + ".csv", ivCsv2(), "text/csv;charset=utf-8");
+  document.querySelectorAll('.bar .iv-only[data-act="copy"]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(ivMarkdown2()); toast("Protokoll kopiert"); } catch (e) { toast("Kopieren nicht möglich – bitte Markdown herunterladen"); }
+  });
+
+  /* Vorab laden */
+  const panel = document.getElementById("importPanel"), msg = document.getElementById("importMsg");
+  const tx = document.getElementById("importText"), file = document.getElementById("importFile");
+  panel.querySelector("p").textContent = "Datei des Experten wählen oder den Mailtext mit dem Datencode einfügen. Bereits im Interview geänderte Bewertungen und Notizen bleiben erhalten.";
+  document.getElementById("btnImport").onclick = () => { panel.classList.add("show"); msg.textContent = ""; panel.scrollIntoView({ block: "start" }); };
+  document.getElementById("btnImportClose").onclick = () => panel.classList.remove("show");
+  file.addEventListener("change", async () => { if (file.files[0]) tx.value = await file.files[0].text(); });
+  document.getElementById("btnImportGo").onclick = () => {
+    try {
+      const d = decodeData(tx.value);
+      if (!d || !d.cats) throw new Error("Datencode ist unvollständig.");
+      iv.pre = { name: d.name || "", date: d.date || "", final: d.final || "", cats: d.cats };
+      ALL_CATS.forEach(c => { const s = ivc(c.n); if (!s.r) s.r = preAgg(c.n); });   // Vorab als Startwert, eigene Änderungen bleiben
+      ivSave(); ivRender();
+      const n = ALL_CATS.reduce((s, c) => s + ((d.cats[c.n] || {}).m || []).filter(Boolean).length, 0);
+      msg.className = "msg"; msg.textContent = `Geladen: ${d.name || "ohne Namen"}, Stand ${d.date || "–"}, ${n} von ${M_TOTAL} Merkmalen bewertet.`;
+      tx.value = ""; file.value = "";
+      setTimeout(() => panel.classList.remove("show"), 1500);
+    } catch (e) { msg.className = "msg err"; msg.textContent = "Laden fehlgeschlagen: " + e.message; }
+  };
+
+  /* Zurücksetzen (zweiter Klick) */
+  const reset = document.getElementById("btnReset");
+  reset.onclick = () => {
+    if (!reset.classList.contains("armed")) {
+      reset.classList.add("armed"); reset.textContent = "Löschen?";
+      setTimeout(() => { reset.classList.remove("armed"); reset.textContent = "Reset"; }, 3000);
+      return;
+    }
+    iv = { id: "", date: today(), pre: null, cats: {}, final: "", filter: "all" };
+    ivSave(); id.value = ""; date.value = iv.date; ivRender();
+    reset.classList.remove("armed"); reset.textContent = "Reset";
+    toast("Interviewdaten gelöscht");
+  };
+
+  ivRender();
+}
+
+function ivBuildRow(c) {
+  const n = c.n;
+  const btns = el("div", { class: "iv-btns", role: "group", "aria-label": "Bewertung im Interview: " + c.name });
+  RATINGS.forEach(r => btns.append(el("button", {
+    type: "button", class: "opt " + r.k, "data-ivr": n, "data-r": r.k, "aria-pressed": "false",
+    onclick: () => { const s = ivc(n); s.r = s.r === r.k ? "" : r.k; ivSave(); ivRenderRow(n); }
+  }, IV_LABEL[r.k])));
+  const note = el("textarea", { rows: "1", class: "iv-note", "data-ivnote": n, placeholder: "Stichpunkte", "aria-label": "Notiz zu " + c.name });
+  note.addEventListener("input", () => { ivc(n).note = note.value; ivAutoSize(note); ivSave(); });
+  const star = el("button", { type: "button", class: "iv-star", "data-ivprio": n, "aria-pressed": "false", "aria-label": "Kategorie " + n + " priorisieren",
+    onclick: () => { const s = ivc(n); s.prio = !s.prio; ivSave(); ivRenderRow(n); } }, "★");
+  const toggle = el("button", { type: "button", class: "iv-toggle", "aria-expanded": "false", "data-ivtog": n, title: "Merkmale und Bemerkungen anzeigen" }, "▸");
+  const row = el("div", { class: "iv-row", "data-ivrow": n },
+    el("span", { class: "iv-num" }, String(n)),
+    el("div", { class: "iv-cat" },
+      el("div", { class: "iv-name" }, toggle, el("span", null, c.name)),
+      el("div", { class: "iv-short" }, c.short)),
+    el("div", { class: "iv-pre", "data-ivpre": n }),
+    el("div", { class: "iv-now" }, btns, el("div", { class: "iv-chg", "data-ivchg": n })),
+    note, star);
+  const det = el("div", { class: "iv-det", "data-ivdet": n, hidden: "" });
+  const open = () => { const o = det.hidden; det.hidden = !o; toggle.setAttribute("aria-expanded", String(o)); toggle.textContent = o ? "▾" : "▸"; };
+  toggle.addEventListener("click", open);
+  return el("div", { class: "iv-item", "data-ivitem": n }, row, det);
+}
+
+function ivRenderRow(n) {
+  const c = ALL_CATS.find(x => x.n === n), s = ivc(n), pa = preAgg(n), pc = preCat(n);
+  /* Vorab-Spalte */
+  const pre = document.querySelector(`[data-ivpre="${n}"]`);
+  pre.replaceChildren();
+  if (!iv.pre) pre.append(el("span", { class: "chip" }, "keine Vorab-Antwort"));
+  else {
+    pre.append(el("span", { class: "chip" + (pa ? " " + pa : "") }, pa ? IV_LABEL[pa] : "nicht bewertet"));
+    const cnt = { ok: 0, part: 0, no: 0, na: 0 }; (pc.m || []).forEach(r => { if (r) cnt[r]++; });
+    const parts = Object.entries(cnt).filter(([, v]) => v).map(([k, v]) => `${v}× ${IV_LABEL[k]}`);
+    if (parts.length && c.m.length > 1) pre.append(el("div", { class: "iv-cnt" }, parts.join(" · ")));
+    const nn = preNotes(n);
+    if (nn) pre.append(el("div", { class: "iv-cnt iv-hasnote" }, nn === 1 ? "1 Bemerkung" : nn + " Bemerkungen"));
+  }
+  /* Interview-Spalte */
+  document.querySelectorAll(`[data-ivr="${n}"]`).forEach(b => b.setAttribute("aria-pressed", String(s.r === b.dataset.r)));
+  const chg = document.querySelector(`[data-ivchg="${n}"]`);
+  chg.textContent = ivChanged(n) ? `geändert (vorab: ${pa ? IV_LABEL[pa] : "nicht bewertet"})` : "";
+  document.querySelector(`[data-ivrow="${n}"]`).classList.toggle("changed", ivChanged(n));
+  const note = document.querySelector(`[data-ivnote="${n}"]`);
+  if (note.value !== s.note) { note.value = s.note; ivAutoSize(note); }
+  document.querySelector(`[data-ivprio="${n}"]`).setAttribute("aria-pressed", String(!!s.prio));
+  /* Details: Merkmale mit Vorab-Bewertung und Bemerkungen (nur lesen) */
+  const det = document.querySelector(`[data-ivdet="${n}"]`);
+  det.replaceChildren(...c.m.map(([name], i) => {
+    const r = (pc.m || [])[i], b = ((pc.mn || [])[i] || "").trim();
+    return el("div", { class: "iv-m" },
+      el("span", { class: "iv-mname" }, `${n}.${i + 1} ${name}`),
+      el("span", { class: "chip" + (r ? " " + r : "") }, r ? IV_LABEL[r] : "–"),
+      b ? el("div", { class: "iv-mnote" }, b) : null);
+  }));
+  const ch = (pc.change || "").trim(), old = (pc.note || "").trim();
+  if (old) det.append(el("div", { class: "iv-mnote iv-catnote" }, el("b", null, "Begründung (Kategorie): "), old));
+  if (ch) det.append(el("div", { class: "iv-mnote iv-catnote" }, el("b", null, "Änderungen oder Ergänzungen: "), ch));
+  /* Filter */
+  document.querySelector(`[data-ivitem="${n}"]`).hidden = iv.filter === "discuss" && !toDiscuss(n);
+}
+
+function ivRender() {
+  ALL_CATS.forEach(c => ivRenderRow(c.n));
+  const info = document.getElementById("ivPreInfo");
+  info.textContent = iv.pre ? `Vorab-Antworten: ${iv.pre.name || "ohne Namen"}, Stand ${iv.pre.date || "–"}` : "Keine Vorab-Antworten geladen – Bewertung direkt im Interview (Schnellrunde).";
+  document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.filter === iv.filter)));
+  const pf = document.getElementById("ivPreFinal");
+  pf.replaceChildren();
+  if (iv.pre && (iv.pre.final || "").trim()) pf.append(el("div", { class: "pre" }, el("b", null, "Vorab: "), el("div", { class: "pnote" }, iv.pre.final)));
+  document.getElementById("ivFinal").value = iv.final || "";
+  const shown = ALL_CATS.filter(c => !(iv.filter === "discuss" && !toDiscuss(c.n))).length;
+  document.getElementById("ivList").dataset.shown = shown;
+  ivProgress();
+}
+
+function ivProgress() {
+  const rated = ALL_CATS.filter(c => ivc(c.n).r).length;
+  const changed = ALL_CATS.filter(c => ivChanged(c.n)).length;
+  const prio = ALL_CATS.filter(c => ivc(c.n).prio).length;
+  const disc = iv.pre ? ` · ${ALL_CATS.filter(c => toDiscuss(c.n)).length} zu besprechen` : "";
+  document.getElementById("progress").textContent = `${rated}/27 bewertet · ${changed} geändert · ${prio} priorisiert${disc}`;
+}
+function ivAutoSize(t) { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 2, 34) + "px"; }
+const ivFile = () => `GEO-Interview_${safeName(iv.id) || "ohne-Kennung"}_${iv.date || "ohne-Datum"}`;
+
+/* ---------- Export ---------- */
+function ivMarkdown2() {
+  const e = t => (t || "").replace(/\|/g, "/").replace(/\s*\n\s*/g, " ");
+  const L = ["# Interviewprotokoll GEO-Framework", "",
+    `- Kennung: ${iv.id || "–"}`, `- Datum: ${iv.date || "–"}`,
+    `- Vorab-Antworten: ${iv.pre ? `${iv.pre.name || "ohne Namen"}, Stand ${iv.pre.date || "–"}` : "keine"}`, "",
+    "## Kategorien", "",
+    "| Nr | Kategorie | Vorab | Interview | Geändert | Priorisiert | Notiz |", "|---|---|---|---|---|---|---|"];
+  ALL_CATS.forEach(c => {
+    const s = ivc(c.n), pa = preAgg(c.n);
+    L.push(`| ${c.n} | ${c.name} | ${iv.pre ? (pa ? IV_LABEL[pa] : "nicht bewertet") : "–"} | ${s.r ? IV_LABEL[s.r] : "–"} | ${ivChanged(c.n) ? "ja" : ""} | ${s.prio ? "ja" : ""} | ${e(s.note)} |`);
+  });
+  if (iv.pre) {
+    L.push("", "## Vorab-Bewertung je Merkmal", "", "| Nr | Merkmal | Vorab | Bemerkung |", "|---|---|---|---|");
+    ALL_CATS.forEach(c => c.m.forEach(([name], i) => {
+      const pc = preCat(c.n);
+      L.push(`| ${c.n}.${i + 1} | ${name} | ${(pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "–"} | ${e((pc.mn || [])[i])} |`);
+    }));
+    const ch = ALL_CATS.filter(c => (preCat(c.n).change || "").trim());
+    if (ch.length) { L.push("", "## Vorab: Änderungen oder Ergänzungen je Kategorie", ""); ch.forEach(c => L.push(`- ${c.n} ${c.name}: ${e(preCat(c.n).change)}`)); }
+  }
+  L.push("", "## Abschluss", "", "Vorab: " + (iv.pre && iv.pre.final ? e(iv.pre.final) : "–"), "", "Interview: " + (e(iv.final) || "–"), "");
+  return L.join("\n");
+}
+function ivCsv2() {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["Kennung", "Datum", "Ebene", "Nr", "Bereich", "Kategorie", "Merkmal", "Vorab", "Interview", "Geändert", "Priorisiert", "Notiz Interview", "Bemerkung vorab"]];
+  AREAS.forEach(a => a.groups.forEach(g => g.cats.forEach(c => {
+    const s = ivc(c.n), pa = preAgg(c.n), pc = preCat(c.n);
+    rows.push([iv.id, iv.date, "Kategorie", c.n, a.title, c.name, "", iv.pre ? (pa ? IV_LABEL[pa] : "nicht bewertet") : "", s.r ? IV_LABEL[s.r] : "",
+      ivChanged(c.n) ? "ja" : "", s.prio ? "ja" : "", s.note, pc.change || ""]);
+    if (iv.pre) c.m.forEach(([name], i) => rows.push([iv.id, iv.date, "Merkmal", `${c.n}.${i + 1}`, a.title, c.name, name,
+      (pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "", "", "", "", "", (pc.mn || [])[i] || ""]));
+  })));
+  rows.push([iv.id, iv.date, "Abschluss", "", "", "", "", "", "", "", "", iv.final || "", iv.pre ? iv.pre.final || "" : ""]);
+  return "﻿" + rows.map(r => r.map(q).join(";")).join("\r\n");
+}
+
 /* ---------- Start ---------- */
 if (IV) document.body.classList.add("interview");
 /* Abstände an die tatsächliche Höhe der Leiste anpassen (sie kann auf schmalen Bildschirmen umbrechen) */
@@ -1560,6 +1823,7 @@ if (IV) document.body.classList.add("interview");
   set();
   if ("ResizeObserver" in window) new ResizeObserver(set).observe(bar); else addEventListener("resize", set);
 })();
+if (IV) initInterview(); else {
 load(); build(); refreshAll(); setupNavHighlight(); setupHelp();
 addEventListener("beforeprint", report);
 /* Vor dem Druckdialog kurz erklären, wie man dort ein PDF speichert */
@@ -1633,6 +1897,7 @@ if (!IV) {
     } catch (e) { toast("Die Datei enthält keinen gültigen Zwischenstand"); }
   });
 }
+}   /* Ende Expertenseite */
 /* Rückfrage, bevor vorhandene Eingaben ersetzt werden */
 function askReplace() {
   const dlg = document.getElementById("replaceDlg");
@@ -1644,41 +1909,6 @@ function askReplace() {
     dlg.showModal();
     document.getElementById("dlgNo").focus();
   });
-}
-if (IV) {
-  const id = document.getElementById("ivId"), date = document.getElementById("ivDate");
-  id.value = state.id || ""; date.value = state.date || today(); state.date = date.value;
-  id.addEventListener("input", () => { state.id = id.value; save(); });
-  date.addEventListener("input", () => { state.date = date.value; save(); });
-  document.getElementById("btnMd").onclick = () => download(ivBase() + ".md", ivMarkdown(), "text/markdown;charset=utf-8");
-  document.getElementById("btnCsv").onclick = () => download(ivBase() + ".csv", ivCsv(), "text/csv;charset=utf-8");
-
-  const panel = document.getElementById("importPanel"), msg = document.getElementById("importMsg");
-  const tx = document.getElementById("importText"), file = document.getElementById("importFile");
-  document.getElementById("btnImport").onclick = () => { panel.classList.add("show"); msg.textContent = ""; panel.scrollIntoView(); };
-  document.getElementById("btnImportClose").onclick = () => panel.classList.remove("show");
-  file.addEventListener("change", async () => { if (file.files[0]) tx.value = await file.files[0].text(); });
-  document.getElementById("btnImportGo").onclick = () => {
-    try {
-      const d = importData(tx.value);
-      const n = ALL_CATS.reduce((s, c) => s + ((d.cats[c.n] || {}).m || []).filter(Boolean).length, 0);
-      msg.className = "msg"; msg.textContent = `Geladen: ${d.name || "ohne Namen"}, Stand ${d.date || "–"}, ${n} von ${M_TOTAL} Merkmalen bewertet.`;
-      tx.value = ""; file.value = "";
-    } catch (e) { msg.className = "msg err"; msg.textContent = "Laden fehlgeschlagen: " + e.message; }
-  };
-
-  const reset = document.getElementById("btnReset");
-  reset.onclick = () => {
-    if (!reset.classList.contains("armed")) {
-      reset.classList.add("armed"); reset.textContent = "Löschen?";
-      setTimeout(() => { reset.classList.remove("armed"); reset.textContent = "Reset"; }, 3000);
-      return;
-    }
-    state = { name: "", id: "", date: today(), cats: {}, final: "", preName: "", preDate: "", preFinal: "" };
-    save(); id.value = ""; date.value = state.date; refreshAll();
-    reset.classList.remove("armed"); reset.textContent = "Reset";
-    toast("Interviewdaten gelöscht");
-  };
 }
 </script>
 

@@ -343,9 +343,13 @@
   .iv-flag[aria-pressed="true"] { color: #fff; background: #c0262d; border-color: #c0262d; }
   .iv-star[aria-pressed="true"] { color: #c9a227; border-color: #c9a227; background: #fbf3d5; }
   .iv-det { padding: 0.2rem 0.9rem 0.8rem; border-top: 1px dashed var(--line); background: #fbfcfd; }
-  .iv-m { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid #f0f0ec; font-size: 0.88rem; }
-  .iv-mname { flex: 1; min-width: 14rem; }
-  .iv-mnote { flex-basis: 100%; color: #33383d; background: #f1f6fa; border-left: 3px solid var(--accent); padding: 0.25rem 0.55rem; border-radius: 4px; white-space: pre-wrap; font-size: 0.86rem; }
+  .iv-m { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0.4rem 1.2rem; align-items: start; padding: 0.45rem 0; border-bottom: 1px solid #eceff2; font-size: 0.88rem; }
+  .iv-mhead { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-bottom: 0.25rem; }
+  .iv-mleft { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+  .iv-mleft .chip { flex: none; }
+  .iv-mname { line-height: 1.4; }
+  .iv-mnote { color: #33383d; background: #f1f6fa; border-left: 3px solid var(--accent); padding: 0.25rem 0.55rem; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.86rem; }
+  .iv-mnone { color: #b0b6bc; padding: 0.25rem 0; }
   .iv-catnote { margin-top: 0.5rem; }
   .iv-final { margin-top: 1.2rem; }
   @media (max-width: 1100px) {
@@ -354,6 +358,8 @@
     .iv-row { grid-template-columns: minmax(0, 1fr) 2.6rem; }
     .iv-row > .iv-cat, .iv-row > .iv-pre, .iv-row > .iv-now, .iv-row > .iv-note { grid-column: 1 / 2; }
     .iv-row > .iv-marks { grid-column: 2; grid-row: 1; }
+    .iv-m { grid-template-columns: 1fr; }
+    .iv-mhead span:last-child, .iv-mnone { display: none; }
   }
 
   /* ---------- V2: PDF-Bericht ---------- */
@@ -1794,13 +1800,17 @@ function ivRenderRow(n) {
   document.querySelector(`[data-ivitem="${n}"]`).classList.toggle("flagged", !!s.flag);
   /* Details: Merkmale mit Vorab-Bewertung und Bemerkungen (nur lesen) */
   const det = document.querySelector(`[data-ivdet="${n}"]`);
-  det.replaceChildren(...c.m.map(([name], i) => {
-    const r = (pc.m || [])[i], b = ((pc.mn || [])[i] || "").trim();
-    return el("div", { class: "iv-m" },
-      el("span", { class: "iv-mname" }, `${n}.${i + 1} ${name}`),
-      el("span", { class: "chip" + (r ? " " + r : "") }, r ? IV_LABEL[r] : "–"),
-      b ? el("div", { class: "iv-mnote" }, b) : null);
-  }));
+  /* links Merkmal mit Vorab-Bewertung, rechts die Bemerkung dazu */
+  det.replaceChildren(
+    el("div", { class: "iv-m iv-mhead" }, el("span", null, c.context ? "Kontextfaktor · Vorab" : "Merkmal · Vorab"), el("span", null, "Bemerkung vorab")),
+    ...c.m.map(([name], i) => {
+      const r = (pc.m || [])[i], b = ((pc.mn || [])[i] || "").trim();
+      return el("div", { class: "iv-m" },
+        el("div", { class: "iv-mleft" },
+          el("span", { class: "iv-mname" }, `${n}.${i + 1} ${name}`),
+          el("span", { class: "chip" + (r ? " " + r : "") }, r ? IV_LABEL[r] : "–")),
+        b ? el("div", { class: "iv-mnote" }, b) : el("div", { class: "iv-mnone" }, "–"));
+    }));
   const ch = (pc.change || "").trim(), old = (pc.note || "").trim();
   if (old) det.append(el("div", { class: "iv-mnote iv-catnote" }, el("b", null, "Begründung (Kategorie): "), old));
   if (ch) det.append(el("div", { class: "iv-mnote iv-catnote" }, el("b", null, "Änderungen oder Ergänzungen: "), ch));

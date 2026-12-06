@@ -285,50 +285,75 @@
 
   /* ---------- Interviewmodus: Gesprächsübersicht ---------- */
   header.top[hidden], .layout[hidden] { display: none !important; }
-  #ivApp { padding-top: 1rem; padding-bottom: 3rem; }
-  .iv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.2rem 0 0.8rem; }
+  #ivApp { padding-top: 0.6rem; padding-bottom: 3rem; }
+  /* fixierter Kopf: Vorab-Info, Filter, Spaltenlegende */
+  .iv-head { position: sticky; top: var(--barH); z-index: 6; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.5rem 0.8rem; padding: 0.6rem 0 0.2rem; margin-bottom: 0.6rem; border-bottom: 1px solid var(--line); }
   .iv-preinfo { font-size: 0.92rem; color: var(--muted); }
-  .iv-filter { display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
-  .iv-filter button[aria-pressed="true"] { background: #0b2f5b; border-color: #0b2f5b; color: #fff; }
-  .iv-row { display: grid; grid-template-columns: 2rem minmax(0, 1.25fr) 10.5rem 17rem minmax(0, 1fr) 2.6rem; gap: 0.9rem; align-items: start; padding: 0.7rem 0.9rem; }
-  .iv-legend { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-top: 0; padding-bottom: 0.3rem; }
-  .iv-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 0.5rem; }
-  .iv-item[hidden] { display: none; }
-  .iv-row.changed { background: #fdf6e7; border-radius: var(--radius); }
-  .iv-num { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
-  .iv-name { display: flex; align-items: flex-start; gap: 0.35rem; font-weight: 650; line-height: 1.35; }
-  .iv-toggle { margin: 0.45rem 0 0; padding: 0.25rem 0.7rem; font-size: 0.84rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid #b9cfe0; border-radius: 999px; }
+  .iv-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.86rem; }
+  .iv-filter button { padding: 0.28rem 0.65rem; border-radius: 999px; border-width: 1.5px; font-weight: 600; }
+  .iv-filter button[data-filter="ok"] { border-color: var(--ok); color: var(--ok); }
+  .iv-filter button[data-filter="part"] { border-color: var(--part); color: #8a5a10; }
+  .iv-filter button[data-filter="no"] { border-color: var(--no); color: var(--no); }
+  .iv-filter button[data-filter="na"] { border-color: var(--na); color: var(--na); }
+  .iv-filter button[data-filter="flag"] { border-color: #c0262d; color: #c0262d; }
+  .iv-filter button[aria-pressed="true"] { color: #fff !important; background: #0b2f5b; border-color: #0b2f5b; }
+  .iv-filter button[data-filter="ok"][aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+  .iv-filter button[data-filter="part"][aria-pressed="true"] { background: var(--part); border-color: var(--part); }
+  .iv-filter button[data-filter="no"][aria-pressed="true"], .iv-filter button[data-filter="flag"][aria-pressed="true"] { background: var(--no); border-color: var(--no); }
+  .iv-filter button[data-filter="na"][aria-pressed="true"] { background: var(--na); border-color: var(--na); }
+  .iv-fc { font-weight: 400; opacity: 0.85; }
+  .iv-head .iv-legend { flex-basis: 100%; }
+  /* Spalten: Kurzbeschreibung | Vorab | Interview | Notiz | Markieren */
+  .iv-row { display: grid; grid-template-columns: minmax(0, 1.25fr) 10.5rem 17rem minmax(0, 1fr) 2.6rem; gap: 0.9rem; align-items: start; padding: 0.75rem 0.9rem; }
+  .iv-legend { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 0.2rem 0.9rem 0.3rem; }
+  /* Bereiche wie auf der Hauptseite */
+  .iv-area { margin-bottom: 1.6rem; }
+  .iv-area[hidden], .iv-group[hidden], .iv-item[hidden], .iv-det[hidden] { display: none; }
+  .iv-areah { display: flex; align-items: center; gap: 0.75rem; background: #0b2f5b; color: #fff; padding: 0.6rem 1rem; border-radius: var(--radius); margin: 0 0 0.7rem; font-size: 1.25rem; line-height: 1.3; }
+  .iv-areah .ico { width: 38px; height: 38px; padding: 6px; background: #fff; color: #0b2f5b; }
+  .iv-group h3.sub { margin-top: 0.4rem; }
+  /* Kategorie: blauer Kopf wie auf der Hauptseite */
+  .iv-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 0.7rem; overflow: hidden; }
+  .iv-chead { display: flex; align-items: center; gap: 0.7rem; background: var(--accent); color: #fff; padding: 0.5rem 0.9rem; }
+  .iv-chead .ico { width: 34px; height: 34px; padding: 5px; background: #fff; color: #0b2f5b; }
+  .iv-num { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 1.6rem; font-size: 1.05rem; }
+  .iv-name { font-weight: 650; font-size: 1.02rem; flex: 1; }
+  .iv-chgflag:empty { display: none; }
+  .iv-chgflag { background: #fbe3b0; color: #6b4708; font-size: 0.78rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; }
+  .iv-item.changed .iv-row { background: #fdf6e7; }
+  .iv-item.flagged { border: 2px solid #c0262d; }
+  .iv-item.flagged .iv-chead { box-shadow: inset 6px 0 0 #c0262d; }
+  .iv-short { font-size: 0.9rem; color: #3f454b; }
+  .iv-toggle { margin: 0.5rem 0 0; padding: 0.25rem 0.7rem; font-size: 0.84rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid #b9cfe0; border-radius: 999px; }
   .iv-toggle:hover { background: #d9e7f2; border-color: var(--accent); }
   .iv-toggle[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .iv-short { font-size: 0.88rem; color: var(--muted); margin-top: 0.2rem; }
-  .iv-pre .chip { margin-bottom: 0.25rem; }
-  .iv-cnt { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+  /* Vorab als farbiger Block */
+  .iv-prebox { text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.45rem 0.4rem; border-radius: 8px; color: #fff; margin-bottom: 0.35rem; }
+  .iv-prebox.ok { background: var(--ok); } .iv-prebox.part { background: var(--part); } .iv-prebox.no { background: var(--no); } .iv-prebox.na { background: var(--na); }
+  .iv-prebox.empty, .iv-prebox.none { background: #fff; color: var(--muted); border: 1.5px dashed #c5cbd1; font-weight: 600; }
+  .iv-cnt { font-size: 0.78rem; color: var(--muted); line-height: 1.35; text-align: center; }
   .iv-hasnote { color: var(--accent); font-weight: 600; }
   .iv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.4rem; padding-bottom: 4px; }
   .iv-btns .opt { font-size: 0.78rem; padding: 0.25rem 0.3rem; }
   .iv-chg { font-size: 0.78rem; color: #8a5a10; font-weight: 600; margin-top: 0.3rem; }
   textarea.iv-note { min-height: 34px; height: 34px; resize: none; overflow: hidden; padding: 0.35rem 0.5rem; font-size: 0.9rem; line-height: 1.4; }
   .iv-marks { display: flex; flex-direction: column; gap: 0.35rem; }
-  .iv-flag { border: 1px solid var(--line); background: #fff; color: #c5c9ce; font-size: 1.05rem; line-height: 1; padding: 0.3rem 0.4rem; border-radius: 6px; }
+  .iv-flag, .iv-star { border: 1px solid var(--line); background: #fff; color: #c5c9ce; font-size: 1.1rem; line-height: 1; padding: 0.3rem 0.4rem; border-radius: 6px; }
   .iv-flag[aria-pressed="true"] { color: #fff; background: #c0262d; border-color: #c0262d; }
-  .iv-row.flagged { box-shadow: inset 4px 0 0 #c0262d; border-radius: var(--radius); }
-  .iv-fc { font-weight: 400; opacity: 0.8; }
-  .iv-filter { flex-wrap: wrap; }
-  .iv-star { border: 1px solid var(--line); background: #fff; color: #c5c9ce; font-size: 1.15rem; line-height: 1; padding: 0.3rem 0.4rem; border-radius: 6px; }
   .iv-star[aria-pressed="true"] { color: #c9a227; border-color: #c9a227; background: #fbf3d5; }
-  .iv-det { padding: 0.1rem 0.9rem 0.8rem calc(0.9rem + 2rem + 0.9rem); border-top: 1px dashed var(--line); }
-  .iv-det[hidden] { display: none; }
+  .iv-det { padding: 0.2rem 0.9rem 0.8rem; border-top: 1px dashed var(--line); background: #fbfcfd; }
   .iv-m { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid #f0f0ec; font-size: 0.88rem; }
   .iv-mname { flex: 1; min-width: 14rem; }
-  .iv-mnote { flex-basis: 100%; color: #33383d; background: #f6f9fb; border-left: 3px solid var(--accent); padding: 0.25rem 0.55rem; border-radius: 4px; white-space: pre-wrap; font-size: 0.86rem; }
+  .iv-mnote { flex-basis: 100%; color: #33383d; background: #f1f6fa; border-left: 3px solid var(--accent); padding: 0.25rem 0.55rem; border-radius: 4px; white-space: pre-wrap; font-size: 0.86rem; }
   .iv-catnote { margin-top: 0.5rem; }
   .iv-final { margin-top: 1.2rem; }
   @media (max-width: 1100px) {
     .iv-legend { display: none; }
-    .iv-row { grid-template-columns: 2rem minmax(0, 1fr) 2.2rem; }
-    .iv-row > .iv-pre, .iv-row > .iv-now, .iv-row > .iv-note { grid-column: 2 / 3; }
-    .iv-row > .iv-marks { grid-column: 3; grid-row: 1; }
-    .iv-det { padding-left: 0.9rem; }
+    .iv-head { position: static; }
+    .iv-row { grid-template-columns: minmax(0, 1fr) 2.6rem; }
+    .iv-row > .iv-cat, .iv-row > .iv-pre, .iv-row > .iv-now, .iv-row > .iv-note { grid-column: 1 / 2; }
+    .iv-row > .iv-marks { grid-column: 2; grid-row: 1; }
   }
 
   /* ---------- V2: PDF-Bericht ---------- */
@@ -1642,15 +1667,27 @@ function initInterview() {
         iv.filters = iv.filters.includes(k) ? iv.filters.filter(x => x !== k) : [...iv.filters, k]; ivSave(); ivRender(); } },
         t, " ", el("span", { class: "iv-fc", "data-fc": k })))));
   const legend = el("div", { class: "iv-row iv-legend" },
-    el("span", null, "Nr"), el("span", null, "Kategorie"), el("span", null, "Vorab"),
+    el("span", null, "Kurzbeschreibung"), el("span", null, "Vorab"),
     el("span", null, "Im Interview"), el("span", null, "Notiz (Stichpunkte)"), el("span", { title: "markieren / priorisieren" }, "⚑ ★"));
   const list = el("div", { id: "ivList" });
   const fin = el("textarea", { id: "ivFinal", rows: "3", placeholder: "Stichpunkte: Priorisierung, fehlende Merkmale, Sonstiges" });
   fin.addEventListener("input", () => { iv.final = fin.value; ivSave(); });
   const closing = el("section", { class: "panel iv-final" }, el("h2", null, "Abschluss"), el("div", { id: "ivPreFinal" }), fin);
-  app.append(head, legend, list, closing);
+  head.append(legend);
+  app.append(head, list, closing);
 
-  ALL_CATS.forEach(c => list.append(ivBuildRow(c)));
+  /* nach Bereichen gruppiert, wie auf der Hauptseite */
+  AREAS.forEach(a => {
+    const sec = el("section", { class: "iv-area", "data-ivarea": a.id },
+      el("h2", { class: "iv-areah" }, svg(AREA_ICONS[a.id]), el("span", null, a.nav + "  " + a.title)));
+    a.groups.forEach(g => {
+      const grp = el("div", { class: "iv-group" });
+      if (g.title) grp.append(el("h3", { class: "sub" }, g.title));
+      g.cats.forEach(c => grp.append(ivBuildRow(c)));
+      sec.append(grp);
+    });
+    list.append(sec);
+  });
 
   /* Leiste */
   const id = document.getElementById("ivId"), date = document.getElementById("ivDate");
@@ -1706,7 +1743,7 @@ function ivBuildRow(c) {
   const btns = el("div", { class: "iv-btns", role: "group", "aria-label": "Bewertung im Interview: " + c.name });
   RATINGS.forEach(r => btns.append(el("button", {
     type: "button", class: "opt " + r.k, "data-ivr": n, "data-r": r.k, "aria-pressed": "false",
-    onclick: () => { const s = ivc(n); s.r = s.r === r.k ? "" : r.k; ivSave(); ivRenderRow(n); }
+    onclick: () => { const s = ivc(n); s.r = s.r === r.k ? "" : r.k; ivSave(); ivRender(); }
   }, IV_LABEL[r.k])));
   const note = el("textarea", { rows: "1", class: "iv-note", "data-ivnote": n, placeholder: "Stichpunkte", "aria-label": "Notiz zu " + c.name });
   note.addEventListener("input", () => { ivc(n).note = note.value; ivAutoSize(note); ivSave(); });
@@ -1715,10 +1752,11 @@ function ivBuildRow(c) {
   const flag = el("button", { type: "button", class: "iv-flag", "data-ivflag": n, "aria-pressed": "false", "aria-label": "Kategorie " + n + " zum Besprechen markieren", title: "zum Besprechen markieren",
     onclick: () => { const s = ivc(n); s.flag = !s.flag; ivSave(); ivRender(); } }, "⚑");
   const toggle = el("button", { type: "button", class: "iv-toggle", "aria-expanded": "false", "data-ivtog": n }, "▸ Merkmale & Bemerkungen");
+  const chead = el("div", { class: "iv-chead" },
+    el("span", { class: "iv-num" }, String(n)), svg(ICONS[n - 1]), el("span", { class: "iv-name" }, c.name),
+    el("span", { class: "iv-chgflag", "data-ivchgflag": n }));
   const row = el("div", { class: "iv-row", "data-ivrow": n },
-    el("span", { class: "iv-num" }, String(n)),
     el("div", { class: "iv-cat" },
-      el("div", { class: "iv-name" }, el("span", null, c.name)),
       el("div", { class: "iv-short" }, c.short), toggle),
     el("div", { class: "iv-pre", "data-ivpre": n }),
     el("div", { class: "iv-now" }, btns, el("div", { class: "iv-chg", "data-ivchg": n })),
@@ -1726,7 +1764,7 @@ function ivBuildRow(c) {
   const det = el("div", { class: "iv-det", "data-ivdet": n, hidden: "" });
   const open = () => { const o = det.hidden; det.hidden = !o; toggle.setAttribute("aria-expanded", String(o)); toggle.textContent = (o ? "▾" : "▸") + " Merkmale & Bemerkungen"; };
   toggle.addEventListener("click", open);
-  return el("div", { class: "iv-item", "data-ivitem": n }, row, det);
+  return el("div", { class: "iv-item", "data-ivitem": n }, chead, row, det);
 }
 
 function ivRenderRow(n) {
@@ -1734,9 +1772,9 @@ function ivRenderRow(n) {
   /* Vorab-Spalte */
   const pre = document.querySelector(`[data-ivpre="${n}"]`);
   pre.replaceChildren();
-  if (!iv.pre) pre.append(el("span", { class: "chip" }, "keine Vorab-Antwort"));
+  if (!iv.pre) pre.append(el("div", { class: "iv-prebox none" }, "keine Vorab-Antwort"));
   else {
-    pre.append(el("span", { class: "chip" + (pa ? " " + pa : "") }, pa ? IV_LABEL[pa] : "nicht bewertet"));
+    pre.append(el("div", { class: "iv-prebox " + (pa || "empty") }, pa ? IV_LABEL[pa] : "nicht bewertet"));
     const cnt = { ok: 0, part: 0, no: 0, na: 0 }; (pc.m || []).forEach(r => { if (r) cnt[r]++; });
     const parts = Object.entries(cnt).filter(([, v]) => v).map(([k, v]) => `${v}× ${IV_LABEL[k]}`);
     if (parts.length && c.m.length > 1) pre.append(el("div", { class: "iv-cnt" }, parts.join(" · ")));
@@ -1747,12 +1785,13 @@ function ivRenderRow(n) {
   document.querySelectorAll(`[data-ivr="${n}"]`).forEach(b => b.setAttribute("aria-pressed", String(s.r === b.dataset.r)));
   const chg = document.querySelector(`[data-ivchg="${n}"]`);
   chg.textContent = ivChanged(n) ? `geändert (vorab: ${pa ? IV_LABEL[pa] : "nicht bewertet"})` : "";
-  document.querySelector(`[data-ivrow="${n}"]`).classList.toggle("changed", ivChanged(n));
+  document.querySelector(`[data-ivitem="${n}"]`).classList.toggle("changed", ivChanged(n));
+  document.querySelector(`[data-ivchgflag="${n}"]`).textContent = ivChanged(n) ? "geändert" : "";
   const note = document.querySelector(`[data-ivnote="${n}"]`);
   if (note.value !== s.note) { note.value = s.note; ivAutoSize(note); }
   document.querySelector(`[data-ivprio="${n}"]`).setAttribute("aria-pressed", String(!!s.prio));
   document.querySelector(`[data-ivflag="${n}"]`).setAttribute("aria-pressed", String(!!s.flag));
-  document.querySelector(`[data-ivrow="${n}"]`).classList.toggle("flagged", !!s.flag);
+  document.querySelector(`[data-ivitem="${n}"]`).classList.toggle("flagged", !!s.flag);
   /* Details: Merkmale mit Vorab-Bewertung und Bemerkungen (nur lesen) */
   const det = document.querySelector(`[data-ivdet="${n}"]`);
   det.replaceChildren(...c.m.map(([name], i) => {
@@ -1771,6 +1810,8 @@ function ivRenderRow(n) {
 
 function ivRender() {
   ALL_CATS.forEach(c => ivRenderRow(c.n));
+  document.querySelectorAll(".iv-group").forEach(g => { g.hidden = ![...g.querySelectorAll(".iv-item")].some(i => !i.hidden); });
+  document.querySelectorAll(".iv-area").forEach(a => { a.hidden = ![...a.querySelectorAll(".iv-item")].some(i => !i.hidden); });
   const info = document.getElementById("ivPreInfo");
   info.textContent = iv.pre ? `Vorab-Antworten: ${iv.pre.name || "ohne Namen"}, Stand ${iv.pre.date || "–"}` : "Keine Vorab-Antworten geladen – Bewertung direkt im Interview (Schnellrunde).";
   document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.filter === "all" ? !iv.filters.length : iv.filters.includes(b.dataset.filter))));

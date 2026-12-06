@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- GEO-Framework Expertenbewertung | Version V3 -->
-<html lang="de"><head>
+<!-- GEO-Framework Expertenbewertung | Version V18 -->
+<html lang="de" style="--barH: 50px;"><head>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,6 +63,7 @@
   .intro h2.howto { font-size: 1rem; margin: 1rem 0 0.35rem; }
   .intro ul.steps { margin: 0; padding-left: 1.2rem; }
   .intro ul.steps li { margin: 0.15rem 0; }
+  .intro ul.sub-steps { margin: 0.15rem 0 0.25rem; padding-left: 1.3rem; list-style: circle; }
   .questions { padding: 1rem 1.2rem; background: var(--accent-soft); border-radius: var(--radius); margin: 0.4rem 0 0.4rem; }
   .questions h2 { font-size: 1rem; margin: 0 0 0.5rem; }
   .questions ol { margin: 0; padding-left: 1.3rem; }
@@ -231,6 +232,56 @@
   #flyout > strong { color: #0b2f5b; }
   #flyout p { margin: 0.25rem 0 0; }
 
+
+  /* ---------- V8: Bemerkung je Merkmal ---------- */
+  .nico { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  button.mk { display: inline-flex; vertical-align: middle; padding: 2px; margin: -3px 0 -3px 2px; border: 0; border-radius: 50%; background: transparent; color: var(--accent); cursor: pointer; visibility: hidden; }
+  button.mk .nico { width: 22px; height: 22px; stroke-width: 2.8; }
+  button.mk.on { visibility: visible; }
+  button.mk:hover { background: var(--accent-soft); }
+  button.mk[aria-expanded="true"] { background: #0b2f5b; color: #fff; }
+  .mnote { grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .mnote > div { overflow: hidden; min-height: 0; opacity: 0; transition: opacity .3s ease; }
+  .mnote.open { grid-template-rows: 1fr; }
+  .mnote.open > div { opacity: 1; }
+  .mnote .mn-in { padding: 0.55rem 0.2rem 0.3rem 0; }
+  .mnote label { display: block; font-size: 0.82rem; font-weight: 600; color: #33383d; margin-bottom: 0.25rem; }
+  .mnote textarea { min-height: 3.4rem; }
+  button.cn { display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; padding: 0.2rem 0.3rem; border: 0; border-radius: 6px; background: transparent;
+    color: #cfe3fb; cursor: pointer; visibility: hidden; line-height: 1; flex: none; }
+  button.cn.on { visibility: visible; }
+  button.cn:hover, button.cn[aria-pressed="true"] { background: rgba(255,255,255,0.22); color: #fff; }
+  button.cn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  .card-head { position: relative; }
+  .card-head button.cn { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); }
+  section.area > h2 button.cn { margin-left: auto; font-size: 1.6rem; }
+  @media (max-width: 720px) {
+    .mnote { grid-column: 1 / -1; margin-top: -0.4rem; transition: grid-template-rows .35s ease, margin-top .35s ease; }
+    .mnote.open { margin-top: 0; }
+    .card-head button.cn { top: 0.55rem; transform: none; }
+  }
+
+
+  .mchg { grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .mchg.open { grid-template-rows: 1fr; }
+  .mchg > div { overflow: hidden; min-height: 0; }
+  .chg-in { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.55rem; padding: 0.45rem 0.7rem; background: #fdf3e1; border: 1px solid #e8c88a; border-radius: 6px; font-size: 0.9rem; }
+  .chg-t { flex-basis: 100%; font-weight: 600; }
+  .chg-q { flex-basis: 100%; margin: 0; padding: 0.35rem 0.6rem; background: #fff; border-left: 3px solid #d9a441; border-radius: 4px;
+    white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow: auto; color: #33383d; user-select: text; }
+  .chg-h { flex: 1; min-width: 12rem; font-size: 0.85rem; color: #6b5a2e; }
+  .chg-in button { padding: 0.2rem 0.7rem; font-size: 0.85rem; }
+  @media (max-width: 720px) { .mchg { grid-column: 1 / -1; margin-top: -0.4rem; } .mchg.open { margin-top: 0; } }
+  .mnote label.req { color: #c0262d; }
+  .mnote textarea.req { border-color: #c0262d; box-shadow: 0 0 0 1px #c0262d; }
+  .bar .progress .miss { color: #ffb3b3; font-weight: 600; }
+  dialog#saveDlg { border: none; border-top: 8px solid #c0262d; border-radius: 12px; padding: 1.3rem 1.4rem 1.1rem; max-width: 30rem; box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+  dialog#saveDlg::backdrop { background: rgba(20, 28, 35, 0.55); }
+  dialog#saveDlg h2 { font-size: 1.2rem; margin: 0 0 0.5rem; color: #c0262d; }
+  dialog#saveDlg p { margin: 0 0 0.7rem; font-size: 0.95rem; }
+  dialog#saveDlg ul { margin: 0 0 1rem; padding: 0.5rem 0.8rem 0.5rem 1.8rem; max-height: 11rem; overflow: auto; background: #fbeeee; border-radius: 6px; font-size: 0.88rem; }
+  dialog#saveDlg button.warn { background: #c0262d; border-color: #c0262d; color: #fff; }
+
   /* ---------- V2: PDF-Bericht ---------- */
   #bericht { display: none; }
   @page { size: A4; margin: 16mm 15mm 18mm; @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 9pt Arial; color: #5d6875; } }
@@ -248,6 +299,8 @@
     #bericht th { background: #e9eff4; }
     #bericht .erg { width: 105px; text-align: center; font-weight: 600; }
     #bericht tr { break-inside: avoid; }
+    #bericht td.bem { background: #f6f9fb; border-left: 3px solid #1f5f8b; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 9.5pt; }
+    #bericht td.bem b { font-weight: 600; }
     #bericht .frage { font-weight: 600; margin: 7px 0 2px; break-after: avoid; }
     #bericht .antw { border-left: 3px solid #1f5f8b; padding: 2px 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
   }
@@ -261,7 +314,7 @@
     <strong class="iv-only">Interview</strong>
     <label class="iv-only">Kennung <input id="ivId" type="text" placeholder="E01"></label>
     <label class="iv-only">Datum <input id="ivDate" type="date"></label>
-    <span class="progress" id="progress"></span>
+    <span class="progress" id="progress">8/53 Merkmale bewertet</span>
     <span class="spacer"></span>
     <button type="button" class="ex-only" data-act="upload">Zwischenstand laden</button>
     <button type="button" class="ex-only" data-act="copy">Antworten kopieren</button>
@@ -290,13 +343,20 @@
             <li>Wie sollte es dort konkret umgesetzt werden? (am besten mit Beispiel)</li>
             <li>Was würden Sie ändern, weglassen oder ergänzen?</li>
           </ol>
-          <p class="legend">Frage 1 per Klick je Merkmal, Frage 2 und 3 in den Textfeldern je Kategorie.</p>
+          <p class="legend">Frage 1 per Klick je Merkmal, Frage 2 im Bemerkungsfeld, das nach dem Klick unter dem Merkmal aufgeht, Frage 3 im Feld je Kategorie.</p>
         </div>
         <h2 class="howto">So geht's (ca. 20-30 Minuten)</h2>
         <ul class="steps">
           <li>Merkmale bewerten, die Sie beurteilen können</li>
-          <li>Je Kategorie kurz Begründung und Umsetzung notieren</li>
-          <li>Eingaben werden automatisch in Ihrem Browser gespeichert. Sicherer ist es, vor einer Pause über „Antworten speichern“ einen Zwischenstand zu sichern und später über „Zwischenstand laden“ weiterzumachen</li>
+          <li>Nach jedem Klick öffnet sich unter dem Merkmal ein Feld. Notieren Sie dort:
+            <ul class="sub-steps">
+              <li>bei „übertragbar“: wie es umgesetzt werden sollte, am besten mit Beispiel</li>
+              <li>bei „teilweise“: warum nur teilweise und wie der übertragbare Teil umgesetzt werden sollte (bitte immer)</li>
+              <li>bei „nicht übertragbar“: warum nicht (bitte immer)</li>
+            </ul>
+          </li>
+          <li>Je Kategorie: Notizfeld, falls Sie etwas ändern, weglassen oder ergänzen würden (optional)</li>
+          <li>Je nach Browsereinstellung können Ihre Daten beim Schließen des Browsers verloren gehen. Speichern Sie vor jeder Pause über „Antworten speichern“ eine Datei. Später laden Sie sie mit „Zwischenstand laden“ (Download-Ordner) wieder.</li>
           <li>Zum Schluss: „Antworten speichern“ und die Datei vor dem Interview per Mail an mich</li>
         </ul>
       </div>
@@ -348,6 +408,16 @@
   <div class="dlg-row">
     <button type="button" id="pdfNo">Abbrechen</button>
     <button type="button" class="primary" id="pdfYes">Weiter</button>
+  </div>
+</dialog>
+<dialog id="saveDlg" aria-labelledby="saveTitle">
+  <h2 id="saveTitle">Es fehlen Bemerkungen</h2>
+  <p id="saveTxt"></p>
+  <ul id="saveList"></ul>
+  <p><strong>Sind Sie sicher? Wollen Sie trotzdem speichern?</strong></p>
+  <div class="dlg-row">
+    <button type="button" class="primary" id="saveNo">Nein, zurück zu den Feldern</button>
+    <button type="button" class="warn" id="saveYes">Ja, trotzdem speichern</button>
   </div>
 </dialog>
 <div id="bericht"></div>
@@ -848,7 +918,7 @@ const AREAS = [
   "note": "Diese Faktoren liegen außerhalb der Studiengangsseite. Die Literatur zeigt einen Zusammenhang mit der Sichtbarkeit, es handelt sich aber nicht um Maßnahmen auf der Seite selbst."
  }
 ];
-const VERSION = "V3";
+const VERSION = "V18";
 /* ---------- Symbole: 27 Kategorien (aus GEO-Interview V7) und 7 Kapitel ---------- */
 const ICONS=['<path d="M4 23a12 12 0 1 1 24 0M16 23l6-8"/><circle cx="16" cy="23" r="2"/>',
 '<rect x="3" y="6" width="26" height="20" rx="2"/><path d="M3 12h26M7 9h10"/>',
@@ -897,7 +967,7 @@ const HELP = {
   1: ["Crawler sind Programme, die das Web automatisch nach Seiten durchsuchen. In der Datei robots.txt legt eine Website fest, welche Crawler auf ihre Inhalte zugreifen dürfen. Für die Suche in ChatGPT ist das der „OAI-SearchBot“.", null, "Ist derselbe Inhalt unter mehreren Adressen (URLs) erreichbar, wird im Quelltext eine davon als maßgebliche, „kanonische“ Adresse angegeben. Die Varianten werden so zu einer Seite zusammengeführt."],
   2: ["Der Seitentitel steht im Kopfbereich des Quelltexts im Element <title> und fasst das Thema der Seite knapp zusammen. Er ist nicht dasselbe wie die sichtbare Hauptüberschrift (H1) im Inhaltsbereich."],
   3: ["Die Meta Description ist eine knappe Zusammenfassung der Seite im Kopfbereich des Quelltexts. Auf der Seite selbst ist sie nicht sichtbar; gedacht ist sie für die Darstellung in Suchergebnissen."],
-  4: ["HTML kennt Überschriftenebenen von H1 bis H6. Gemeint ist eine Hauptüberschrift (H1) und darunter eine logisch gestufte Gliederung in Abschnitte (H2) und Unterabschnitte (H3). Die 3–5 Ebenen sind eine Empfehlung aus einer Studie; die rund 11 Überschriften sind der in einer anderen Studie beobachtete Durchschnitt besonders häufig genutzter Seiten, kein Sollwert.", null],
+  4: ["HTML kennt Überschriftenebenen von H1 bis H6. Gemeint ist eine Hauptüberschrift (H1) und darunter eine logisch gestufte Gliederung in Abschnitte (H2) und Unterabschnitte (H3). Die 3–5 Ebenen sind eine Empfehlung aus einer Studie; die rund 11 Überschriften sind der in einer anderen Studie beobachtete Durchschnitt, kein Sollwert.", null],
   5: [null, null, null, "Einzelne wichtige Textstellen werden hervorgehoben, im Quelltext etwa mit dem Element <strong>. Die 5–10 % sind eine Empfehlung aus einer Studie: Hervorgehoben wird nur ein kleiner Teil des Textes, bevorzugt an Satzanfängen und Abschnittsgrenzen.", null],
   6: ["HTML-Elemente wie <header> (Kopfbereich), <nav> (Navigation), <main> (Hauptinhalt), <article> (eigenständiger Inhalt), <section> (Abschnitt) und <footer> (Fußbereich) kennzeichnen im Quelltext, welche Aufgabe ein Bereich der Seite hat. Für Besucher sind sie unsichtbar. Die 7 sind der in einer Studie beobachtete Durchschnitt, kein Sollwert.", "Eine Definitionsliste ist ein HTML-Element (<dl>), das jeweils einer Bezeichnung (<dt>) einen Wert oder eine Beschreibung (<dd>) zuordnet. Gemeint ist, Faktenangaben als solche Paare aus Bezeichnung und Wert auszuzeichnen."],
   7: ["Strukturierte Daten sind zusätzliche, maschinenlesbare Angaben im Quelltext, die Besucher nicht sehen. Sie beschreiben nach dem standardisierten Vokabular schema.org, worum es auf der Seite geht, etwa die Organisation und ihr Angebot. JSON-LD ist die Schreibweise dafür. datePublished und dateModified sind Veröffentlichungs- und Änderungsdatum, breadcrumb ist der Navigationspfad zur Seite, ein FAQ-Schema kennzeichnet einen Frage-Antwort-Bereich."],
@@ -907,7 +977,7 @@ const HELP = {
   11: [null, null],
   12: [null, null],
   13: [null],
-  14: ["Das Thema wird mit allen wesentlichen Aspekten, Unterthemen und dem nötigen Zusammenhang auf der Seite selbst behandelt, sodass es verständlich ist, ohne weitere Seiten aufrufen zu müssen. Die rund 1.943 Wörter sind der in einer Studie beobachtete Durchschnitt besonders häufig genutzter Seiten, kein Sollwert.", null, null],
+  14: ["Das Thema wird mit allen wesentlichen Aspekten, Unterthemen und dem nötigen Zusammenhang auf der Seite selbst behandelt, sodass es verständlich ist, ohne weitere Seiten aufrufen zu müssen. Die rund 1.943 Wörter sind der in einer Studie beobachtete Durchschnitt, kein Sollwert.", null, null],
   15: [null, null, "Die Seite selbst nennt positive Bewertungen, Bewertungszahlen oder eine hohe Zufriedenheit. Gemeint sind Angaben auf der eigenen Seite, im Unterschied zu Bewertungen auf fremden Plattformen (Kategorie 27)."],
   16: ["Sachaussagen werden durch Quellenangaben belegt und dadurch überprüfbar, möglichst mit Primärquellen im Text und in einem Quellenverzeichnis. Gemeint ist die Glaubwürdigkeit der Belege, nicht eine bestimmte Anzahl von Verweisen.", null],
   17: ["Allgemeine Aussagen werden durch Zahlen, Kennzahlen oder Prozentwerte ersetzt oder ergänzt. Gemeint sind relevante, überprüfbare Angaben, nicht eine bestimmte Dichte von Zahlen."],
@@ -938,6 +1008,8 @@ const PROMPTS = {
   no:   "Begründung",
   na:   "Anmerkungen (optional)"
 };
+/* Bezeichnung des Bemerkungsfelds je Merkmal, abhängig von dessen Bewertung */
+const NOTE_LABEL = { ok: "Umsetzung mit Beispiel", part: "Begründung und Umsetzung des übertragbaren Teils mit Beispiel", no: "Begründung", na: "Anmerkung (optional)" };
 /* Zweites Feld (Leitfrage 3), immer optional */
 const PROMPTS2 = {
   "":   "Änderungen oder Ergänzungen (optional)",
@@ -1002,8 +1074,8 @@ function download(name, content, type) {
 const safeName = s => (s || "").trim().replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, "_").replace(/^_+|_+$/g, "");
 
 /* ---------- Zustand (nur lokal im Browser) ----------
-   Expertenseite:  cats[n] = { m: [r, r, …], note }
-   Interviewmodus: cats[n] = { m: [...], cat, note, prio, preM: [...], preNote } */
+   Expertenseite:  cats[n] = { m: [r, r, …], mn: [Bemerkung je Merkmal], change }
+   Interviewmodus: cats[n] = { m: [...], mn: [...], cat, note, prio, preM: [...], preMN: [...], preNote } */
 let state = { name: "", id: "", date: "", cats: {}, final: "", preName: "", preDate: "", preFinal: "" };
 function load() { try { const raw = localStorage.getItem(STORE_KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) {} }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} updateProgress(); }
@@ -1011,6 +1083,7 @@ function cs(n) {
   const cat = ALL_CATS.find(c => c.n === n);
   const s = state.cats[n] || (state.cats[n] = {});
   if (!Array.isArray(s.m)) s.m = cat.m.map(() => "");
+  if (!Array.isArray(s.mn)) s.mn = cat.m.map(() => "");
   if (s.note == null) s.note = "";
   if (s.change == null) s.change = "";
   return s;
@@ -1027,7 +1100,7 @@ function build() {
       svg(AREA_ICONS[area.id]),
       el("span", { class: "navtitle" }, area.title.replace("Inhalt: ", "")),
       el("span", { class: "navcount", "data-count": area.id }))));
-    const sec = el("section", { class: "area", id: area.id }, el("h2", null, svg(AREA_ICONS[area.id]), el("span", null, area.nav + "  " + area.title)));
+    const sec = el("section", { class: "area", id: area.id }, el("h2", null, svg(AREA_ICONS[area.id]), el("span", null, area.nav + "  " + area.title), collBtn("area", area.id)));
     if (area.note) sec.append(el("p", { class: "area-note" }, area.note));
     area.groups.forEach(g => {
       if (g.title) sec.append(el("h3", { class: "sub" }, g.title));
@@ -1061,7 +1134,8 @@ function buildCat(cat) {
     el("div", { class: "card-head" },
       el("span", { class: "num" }, String(cat.n)),
       el("span", { class: "cat-title" }, svg(ICONS[cat.n - 1]), el("span", null, cat.name)),
-      el("span", { class: "cat-short" }, cat.short)),
+      el("span", { class: "cat-short" }, cat.short),
+      collBtn("cat", cat.n)),
     el("div", { class: "mhead" },
       el("span", null, cat.context ? "Kontextfaktor" : "Merkmal"),
       el("span", { class: "sep" }, cat.context ? "Zusammenhang mit der Sichtbarkeit" : "Optimierungsmöglichkeit"),
@@ -1071,17 +1145,57 @@ function buildCat(cat) {
     const opts = el("div", { class: "opts", role: "group", "aria-label": "Übertragbarkeit: " + name });
     RATINGS.forEach(r => opts.append(el("button", {
       type: "button", class: "opt " + r.k, "data-n": cat.n, "data-i": i, "data-r": r.k, "aria-pressed": "false",
-      onclick: () => { const s = cs(cat.n); s.m[i] = s.m[i] === r.k ? "" : r.k; refreshCat(cat.n); save(); }
+      onclick: () => {
+        const s = cs(cat.n), next = s.m[i] === r.k ? "" : r.k;
+        const apply = clear => {
+          s.m[i] = next;
+          if (clear) { s.mn[i] = ""; document.querySelector(`[data-mn="${cat.n}-${i}"]`).value = ""; }
+          refreshCat(cat.n); save();
+          if (next || hasNote(cat.n, i)) openNote(cat.n, i, true); else setNote(cat.n, i, false);
+        };
+        /* Wird eine bestehende Bewertung mit Bemerkung geändert, geht der Text verloren: vorher nachfragen */
+        if (s.m[i] && hasNote(cat.n, i)) askInline(cat.n, i, next, apply);
+        else apply(false);
+      }
     }, r.label)));
     const right = el("div", { class: "rcell" }, opts);
     if (IV) right.append(el("div", { class: "pre-m", "data-prem": cat.n + "-" + i }));
     const hasHelp = !!(HELP[cat.n] && HELP[cat.n][i]);
-    const row = el("div", { class: "mrow" },
-      hasHelp ? el("div", { class: "m-name has-help", "data-help": cat.n + "-" + i }, name) : el("div", { class: "m-name" }, name),
-      hasHelp
-        ? el("div", { class: "m-text sep" }, text.slice(0, text.lastIndexOf(" ") + 1), el("span", { class: "nowrap" }, text.slice(text.lastIndexOf(" ") + 1) + "\u00a0", helpButton(cat.n, i, name)))
-        : el("div", { class: "m-text sep" }, text),
+    const mk = el("button", { type: "button", class: "mk", "data-mk": cat.n + "-" + i, "aria-label": "Bemerkung zu " + name + " öffnen", title: "Bemerkung anzeigen" }, noteIcon());
+    mk.addEventListener("click", () => openNote(cat.n, i, true));
+    const nameCell = hasHelp ? el("div", { class: "m-name has-help", "data-help": cat.n + "-" + i }, name) : el("div", { class: "m-name" }, name);
+    const cut = text.lastIndexOf(" ") + 1;
+    const row = el("div", { class: "mrow" }, nameCell,
+      el("div", { class: "m-text sep" }, text.slice(0, cut),
+        el("span", { class: "nowrap" }, text.slice(cut) + (hasHelp ? "\u00a0" : ""), hasHelp ? helpButton(cat.n, i, name) : null, mk)),
       right);
+    const ta = el("textarea", { rows: "2", "data-mn": cat.n + "-" + i, "aria-label": "Bemerkung zu " + name });
+    ta.addEventListener("input", () => { cs(cat.n).mn[i] = ta.value; save(); refreshNotes(); });
+    ta.addEventListener("blur", () => closeNoteLater(cat.n, i));
+    ta.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); ta.blur(); } });
+    const chg = el("div", { class: "mchg", "data-chg": cat.n + "-" + i, role: "alert" },
+      el("div", null, el("div", { class: "chg-in" }, el("span", { class: "chg-t" }),
+        el("blockquote", { class: "chg-q" }),
+        el("span", { class: "chg-h" }, "Falls die Bemerkung noch passt: vorher kopieren und danach wieder einfügen."),
+        el("button", { type: "button", class: "chg-copy" }, "Bemerkung kopieren"),
+        el("button", { type: "button", class: "chg-no" }, "Abbrechen"), el("button", { type: "button", class: "primary chg-yes" }, "Ändern"))));
+    chg.querySelector(".chg-copy").addEventListener("click", async () => {
+      const t = cs(cat.n).mn[i] || "";
+      try { await navigator.clipboard.writeText(t); toast("Bemerkung kopiert"); }
+      catch (e) {   // Zwischenablage gesperrt: Text im Kasten markieren, damit man ihn selbst kopieren kann
+        const r = document.createRange(); r.selectNodeContents(chg.querySelector(".chg-q"));
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        toast("Text markiert – bitte selbst kopieren");
+      }
+    });
+    chg.querySelector(".chg-yes").addEventListener("click", () => { chg.classList.remove("open"); const f = chg._apply; chg._apply = null; if (f) f(true); });
+    chg.querySelector(".chg-no").addEventListener("click", () => {
+      chg.classList.remove("open"); chg._apply = null;
+      if (!needNote(cat.n, i) && document.activeElement !== document.querySelector(`[data-mn="${cat.n}-${i}"]`)) setNote(cat.n, i, false);
+    });
+    row.append(chg);
+    row.append(el("div", { class: "mnote", "data-note-wrap": cat.n + "-" + i },
+      el("div", null, el("div", { class: "mn-in" }, el("label", { "data-mnl": cat.n + "-" + i }, "Bemerkung"), ta))));
     card.append(row);
   });
 
@@ -1102,16 +1216,104 @@ function buildCat(cat) {
     foot.append(ivc, el("div", { class: "pre", "data-pre": cat.n }));
   }
 
-  const ta = el("textarea", { rows: "2", "data-note": cat.n, "aria-label": "Begründung und Umsetzung zu Kategorie " + cat.n });
-  ta.addEventListener("input", () => { cs(cat.n).note = ta.value; save(); });
-  foot.append(el("div", { class: "prompt", "data-prompt": cat.n }), ta);
-  if (!IV) {
+  if (IV) {
+    const ta = el("textarea", { rows: "2", "data-note": cat.n, "aria-label": "Interview-Notiz zu Kategorie " + cat.n });
+    ta.addEventListener("input", () => { cs(cat.n).note = ta.value; save(); });
+    foot.append(el("div", { class: "prompt", "data-prompt": cat.n }), ta);
+  } else {
     const tb = el("textarea", { rows: "2", "data-change": cat.n, "aria-label": "Änderungen oder Ergänzungen zu Kategorie " + cat.n });
     tb.addEventListener("input", () => { cs(cat.n).change = tb.value; save(); });
     foot.append(el("div", { class: "prompt", "data-prompt2": cat.n }), tb);
   }
   card.append(foot);
   return card;
+}
+
+/* ---------- Bemerkung je Merkmal ---------- */
+function noteIcon() {
+  const t = document.createElement("template");
+  t.innerHTML = '<svg class="nico" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v18H15l-7 6v-6H4zM10 11h12M10 16h8"/></svg>';
+  return t.content.firstChild;
+}
+/* Rückfrage direkt in der Zeile (ohne Dialog): solange sie offen ist, bleibt das Textfeld geschlossen und nicht bearbeitbar */
+const isPending = (n, i) => document.querySelector(`[data-chg="${n}-${i}"]`).classList.contains("open");
+function askInline(n, i, next, apply) {
+  const box = document.querySelector(`[data-chg="${n}-${i}"]`);
+  setNote(n, i, false);   // Textfeld bleibt zu, bis „Ändern“ bestätigt wurde
+  box.querySelector(".chg-t").textContent = next ? `Bewertung auf „${label(next)}“ ändern? Diese Bemerkung wird dabei gelöscht:` : "Bewertung zurücknehmen? Diese Bemerkung wird dabei gelöscht:";
+  box.querySelector(".chg-q").textContent = cs(n).mn[i] || "";
+  box._apply = apply;
+  box.classList.add("open");
+}
+const hasNote = (n, i) => !!(cs(n).mn[i] || "").trim();
+/* Bei „teilweise“ und „nicht übertragbar“ ist eine Bemerkung erwünscht (rot + Warnung beim Speichern); bei „übertragbar“ öffnet sich das Feld nur */
+const needNote = (n, i) => ["part", "no"].includes(cs(n).m[i]) && !hasNote(n, i);
+function missingNotes() {
+  return ALL_CATS.flatMap(c => c.m.map(([name], i) => ({ n: c.n, i, name, r: cs(c.n).m[i] })).filter(x => needNote(x.n, x.i)));
+}
+function collBtn(kind, key) {
+  const b = el("button", { type: "button", class: "cn", "data-coll": kind + ":" + key, "aria-pressed": "false",
+    "aria-label": "Alle ausgefüllten Bemerkungen " + (kind === "area" ? "im Kapitel" : "in der Kategorie") + " ein- oder ausblenden", title: "Bemerkungen ein- oder ausblenden" }, noteIcon());
+  b.addEventListener("click", () => {
+    const rows = collRows(kind, key).filter(r => (cs(r.n).mn[r.i] || "").trim());
+    const anyClosed = rows.some(r => !isOpen(r.n, r.i));
+    rows.forEach(r => setNote(r.n, r.i, anyClosed));
+    refreshNotes();
+  });
+  return b;
+}
+function collRows(kind, key) {
+  const cats = kind === "cat" ? ALL_CATS.filter(c => c.n === key) : AREAS.find(a => a.id === key).groups.flatMap(g => g.cats);
+  return cats.flatMap(c => c.m.map((_, i) => ({ n: c.n, i })));
+}
+const noteWrap = (n, i) => document.querySelector(`[data-note-wrap="${n}-${i}"]`);
+const isOpen = (n, i) => noteWrap(n, i).classList.contains("open");
+const closeTimers = {};
+let pointerDown = false;
+addEventListener("pointerdown", () => { pointerDown = true; }, true);
+addEventListener("pointerup", () => { pointerDown = false; }, true);
+addEventListener("pointercancel", () => { pointerDown = false; }, true);
+function setNote(n, i, open) {
+  if (open && isPending(n, i)) return;
+  clearTimeout(closeTimers[n + "-" + i]);
+  noteWrap(n, i).classList.toggle("open", open);
+  refreshNotes();
+}
+function openNote(n, i, focus) {
+  const r = cs(n).m[i];
+  document.querySelector(`[data-mnl="${n}-${i}"]`).textContent = NOTE_LABEL[r] || "Bemerkung";
+  setNote(n, i, true);
+  if (focus) document.querySelector(`[data-mn="${n}-${i}"]`).focus({ preventScroll: true });
+}
+/* Schließen erst nach dem Klick, damit sich die Zeilen darunter nicht mitten im Klick verschieben */
+function closeNoteLater(n, i) {
+  const key = n + "-" + i;
+  clearTimeout(closeTimers[key]);
+  const go = () => { closeTimers[key] = setTimeout(() => { if (document.activeElement !== document.querySelector(`[data-mn="${key}"]`) && !needNote(n, i)) setNote(n, i, false); }, 60); };
+  if (pointerDown) addEventListener("pointerup", go, { once: true, capture: true }); else go();
+}
+function refreshNotes() {
+  const perArea = {}, perCat = {};
+  ALL_CATS.forEach(c => c.m.forEach((_, i) => {
+    const has = !!(cs(c.n).mn[i] || "").trim();
+    const need = needNote(c.n, i);
+    if (need) noteWrap(c.n, i).classList.add("open");
+    const lab = document.querySelector(`[data-mnl="${c.n}-${i}"]`);
+    lab.textContent = NOTE_LABEL[cs(c.n).m[i]] || "Bemerkung";
+    lab.classList.toggle("req", need);
+    document.querySelector(`[data-mn="${c.n}-${i}"]`).classList.toggle("req", need);
+    const mk = document.querySelector(`[data-mk="${c.n}-${i}"]`);
+    if (mk) mk.classList.toggle("on", has && !isOpen(c.n, i));
+    if (has) perCat[c.n] = true;
+  }));
+  AREAS.forEach(a => { perArea[a.id] = a.groups.some(g => g.cats.some(c => perCat[c.n])); });
+  document.querySelectorAll("[data-coll]").forEach(b => {
+    const [kind, key] = b.dataset.coll.split(":");
+    const has = kind === "cat" ? !!perCat[+key] : !!perArea[key];
+    b.classList.toggle("on", has);
+    const rows = collRows(kind, kind === "cat" ? +key : key).filter(r => (cs(r.n).mn[r.i] || "").trim());
+    b.setAttribute("aria-pressed", String(rows.length > 0 && rows.every(r => isOpen(r.n, r.i))));
+  });
 }
 
 function refreshCat(n) {
@@ -1124,7 +1326,7 @@ function refreshCat(n) {
     rated ? `${rated} von ${cat.m.length} Merkmalen bewertet` + (IV ? "" : " · ergibt sich automatisch") : "ergibt sich aus Ihren Bewertungen oben";
   const eff = catRating(n);
   const prompt = document.querySelector(`[data-prompt="${n}"]`);
-  prompt.textContent = IV ? "Notiz im Interview" : PROMPTS[eff];
+  if (prompt) prompt.textContent = "Notiz im Interview";
   const prompt2 = document.querySelector(`[data-prompt2="${n}"]`);
   if (prompt2) prompt2.textContent = PROMPTS2[eff];
   if (IV) {
@@ -1133,7 +1335,9 @@ function refreshCat(n) {
     cat.m.forEach((_, i) => {
       const pm = document.querySelector(`[data-prem="${n}-${i}"]`);
       const pr = (s.preM || [])[i];
-      pm.textContent = s.preM ? "Vorab: " + (pr ? label(pr) : "nicht bewertet") : "";
+      pm.replaceChildren(s.preM ? "Vorab: " + (pr ? label(pr) : "nicht bewertet") : "");
+      const pn = (s.preMN || [])[i];
+      if (pn) pm.append(el("div", { class: "pnote" }, "Bemerkung vorab: " + pn));
     });
     const pre = document.querySelector(`[data-pre="${n}"]`);
     pre.replaceChildren();
@@ -1149,6 +1353,8 @@ function refreshCat(n) {
 function refreshAll() {
   ALL_CATS.forEach(c => refreshCat(c.n));
   document.querySelectorAll("[data-note]").forEach(t => t.value = cs(+t.dataset.note).note || "");
+  document.querySelectorAll("[data-mn]").forEach(t => { const [n, i] = t.dataset.mn.split("-").map(Number); t.value = cs(n).mn[i] || ""; });
+  refreshNotes();
   document.querySelectorAll("[data-change]").forEach(t => t.value = cs(+t.dataset.change).change || "");
   document.getElementById("finalNote").value = state.final || "";
   const pf = document.getElementById("preFinal");
@@ -1159,7 +1365,9 @@ function updateProgress() {
   const mDone = ALL_CATS.reduce((s, c) => s + cs(c.n).m.filter(Boolean).length, 0);
   let txt = `${mDone}/${M_TOTAL} Merkmale bewertet`;
   if (IV) txt = `${ALL_CATS.filter(c => catRating(c.n)).length}/27 Kategorien · ${mDone}/${M_TOTAL} Merkmale · ${ALL_CATS.filter(c => cs(c.n).prio).length} priorisiert`;
-  document.getElementById("progress").textContent = txt;
+  const miss = missingNotes().length, pr = document.getElementById("progress");
+  pr.textContent = txt;
+  if (miss) pr.append(" · ", el("span", { class: "miss" }, miss === 1 ? "1 Bemerkung fehlt" : miss + " Bemerkungen fehlen"));
   AREAS.forEach(a => {
     const cats = a.groups.flatMap(g => g.cats);
     const tot = cats.reduce((s, c) => s + c.m.length, 0), done = cats.reduce((s, c) => s + cs(c.n).m.filter(Boolean).length, 0);
@@ -1174,14 +1382,17 @@ function expertText() {
   ALL_CATS.forEach(c => {
     const s = cs(c.n);
     L.push(`${c.n} ${c.name}`, "Kategorie gesamt: " + (label(aggregate(s.m)) || "–"));
-    c.m.forEach(([name], i) => L.push(`  - ${name}: ${label(s.m[i]) || "–"}`));
-    if (s.note.trim()) L.push("Begründung & Umsetzung: " + s.note.trim());
+    c.m.forEach(([name], i) => {
+      L.push(`  - ${name}: ${label(s.m[i]) || "–"}`);
+      const b = (s.mn[i] || "").trim();
+      if (b) L.push(`      ${(NOTE_LABEL[s.m[i]] || "Bemerkung").replace(" (optional)", "")}: ` + b.replace(/\s*\n\s*/g, " "));
+    });
     if (s.change.trim()) L.push("Änderungen oder Ergänzungen: " + s.change.trim());
     L.push("");
   });
   L.push("Weitere Anmerkungen: " + ((state.final || "").trim() || "–"), "");
-  const data = { v: 2, name: state.name || "", date: today(), final: state.final || "",
-    cats: Object.fromEntries(ALL_CATS.map(c => [c.n, { m: cs(c.n).m, note: cs(c.n).note, change: cs(c.n).change }])) };
+  const data = { v: 3, name: state.name || "", date: today(), final: state.final || "",
+    cats: Object.fromEntries(ALL_CATS.map(c => [c.n, { m: cs(c.n).m, mn: cs(c.n).mn, change: cs(c.n).change }])) };
   L.push("Datencode (bitte nicht verändern):", encodeData(data), "");
   return L.join("\n");
 }
@@ -1199,10 +1410,10 @@ function ivMarkdown() {
     const s = cs(c.n);
     L.push(`| ${c.n} | ${c.name} | ${s.preM ? label(aggregate(s.preM)) || "–" : "–"} | ${esc(s.preNote)} | ${esc(s.preChange)} | ${label(catRating(c.n)) || "–"} | ${s.cat ? "direkt" : (aggregate(s.m) ? "Merkmale" : "")} | ${s.prio ? "ja" : ""} | ${esc(s.note)} |`);
   });
-  L.push("", "## Merkmale", "", "| Nr | Merkmal | Vorab | Interview |", "|---|---|---|---|");
+  L.push("", "## Merkmale", "", "| Nr | Merkmal | Vorab | Vorab-Bemerkung | Interview | Interview-Bemerkung |", "|---|---|---|---|---|---|");
   ALL_CATS.forEach(c => c.m.forEach(([name], i) => {
     const s = cs(c.n);
-    L.push(`| ${c.n}.${i + 1} | ${name} | ${label((s.preM || [])[i]) || "–"} | ${label(s.m[i]) || "–"} |`);
+    L.push(`| ${c.n}.${i + 1} | ${name} | ${label((s.preM || [])[i]) || "–"} | ${esc((s.preMN || [])[i])} | ${label(s.m[i]) || "–"} | ${esc(s.mn[i])} |`);
   }));
   L.push("", "## Abschluss", "", "Vorab: " + (state.preFinal || "–"), "", "Interview: " + (state.final || "–"), "");
   return L.join("\n");
@@ -1215,7 +1426,7 @@ function ivCsv() {
     rows.push([state.id, state.date, "Kategorie", c.n, a.title, c.name, "", s.preM ? label(aggregate(s.preM)) : "", s.preNote || "", s.preChange || "",
       label(catRating(c.n)), s.cat ? "direkt" : (aggregate(s.m) ? "Merkmale" : ""), s.prio ? "ja" : "", s.note]);
     c.m.forEach(([name], i) => rows.push([state.id, state.date, "Merkmal", `${c.n}.${i + 1}`, a.title, c.name, name,
-      label((s.preM || [])[i]), "", "", label(s.m[i]), "", "", ""]));
+      label((s.preM || [])[i]), (s.preMN || [])[i] || "", "", label(s.m[i]), "", "", s.mn[i] || ""]));
   })));
   rows.push([state.id, state.date, "Abschluss", "", "", "", "", "", state.preFinal || "", "", "", "", "", state.final || ""]);
   return "﻿" + rows.map(r => r.map(q).join(";")).join("\r\n");
@@ -1228,6 +1439,7 @@ function importData(text) {
   ALL_CATS.forEach(c => {
     const src = d.cats[c.n] || {}, s = cs(c.n);
     s.preM = c.m.map((_, i) => (src.m || [])[i] || "");
+    s.preMN = c.m.map((_, i) => (src.mn || [])[i] || "");
     s.preNote = src.note || "";
     s.preChange = src.change || "";
     s.m = c.m.map((_, i) => s.m[i] || s.preM[i]);   // Vorab-Bewertung als Startwert, im Interview bestätigen oder ändern
@@ -1249,9 +1461,10 @@ function report() {
     a.groups.flatMap(g => g.cats).forEach(c => {
       const s = cs(c.n);
       h += `<div class="kopf"><h3>${c.n}. ${esc(c.name)}</h3><table><tr><th>${c.context ? "Kontextfaktor" : "Merkmal"}</th><th class="erg">Übertragbar?</th></tr>` +
-        c.m.map(([name], i) => `<tr><td>${esc(name)}</td><td class="erg">${label(s.m[i]) || "offen"}</td></tr>`).join("") +
+        c.m.map(([name], i) => `<tr><td>${esc(name)}</td><td class="erg">${label(s.m[i]) || "offen"}</td></tr>` +
+          ((s.mn[i] || "").trim() ? `<tr><td class="bem" colspan="2"><b>${esc((NOTE_LABEL[s.m[i]] || "Bemerkung").replace(" (optional)", ""))}:</b> ${esc(s.mn[i].trim())}</td></tr>` : "")).join("") +
         `<tr><th>Kategorie gesamt</th><th class="erg">${label(aggregate(s.m)) || "offen"}</th></tr></table>` +
-        field("Begründung &amp; Umsetzung", s.note) + field("Änderungen oder Ergänzungen", s.change) + `</div>`;
+        field("Änderungen oder Ergänzungen", s.change) + `</div>`;
     });
   });
   if ((state.final || "").trim()) h += `<h2>Weitere Anmerkungen</h2><div class="antw">${esc(state.final.trim())}</div>`;
@@ -1375,10 +1588,28 @@ if (!IV) {
   const nameIn = document.getElementById("exName");
   nameIn.value = state.name || "";
   nameIn.addEventListener("input", () => { state.name = nameIn.value; save(); });
-  document.querySelectorAll('[data-act="download"]').forEach(b => b.addEventListener("click", () => {
+  const doDownload = () => {
     const n = safeName(state.name);
     download(`GEO-Framework_Antworten${n ? "_" + n : ""}.txt`, expertText(), "text/plain;charset=utf-8");
     toast("Datei gespeichert");
+  };
+  document.querySelectorAll('[data-act="download"]').forEach(b => b.addEventListener("click", () => {
+    const miss = missingNotes();
+    if (!miss.length) { doDownload(); return; }
+    const dlg = document.getElementById("saveDlg");
+    document.getElementById("saveTxt").textContent = (miss.length === 1 ? "Bei 1 Merkmal fehlt noch eine Bemerkung" : "Bei " + miss.length + " Merkmalen fehlen noch Bemerkungen") +
+      " (rot markierte Felder). Bei „teilweise“ und „nicht übertragbar“ ist eine kurze Bemerkung wichtig für die Auswertung.";
+    document.getElementById("saveList").replaceChildren(...miss.map(x => el("li", null, `${x.n}.${x.i + 1} ${x.name} (${label(x.r)})`)));
+    document.getElementById("saveYes").onclick = () => { dlg.close(); doDownload(); };
+    document.getElementById("saveNo").onclick = () => {
+      dlg.close();
+      const t = document.querySelector(`[data-mn="${miss[0].n}-${miss[0].i}"]`);
+      t.closest(".mrow").scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(() => t.focus({ preventScroll: true }), 400);
+    };
+    dlg.oncancel = e => { e.preventDefault(); document.getElementById("saveNo").click(); };
+    dlg.showModal();
+    document.getElementById("saveNo").focus();
   }));
 
   /* Zwischenstand laden: stellt den Stand aus einer gespeicherten Datei wieder her */
@@ -1389,12 +1620,12 @@ if (!IV) {
     try {
       const d = decodeData(await f.text());
       if (!d || !d.cats) throw new Error();
-      const hasData = !!(state.final || ALL_CATS.some(c => cs(c.n).m.some(Boolean) || cs(c.n).note || cs(c.n).change));
+      const hasData = !!(state.final || ALL_CATS.some(c => cs(c.n).m.some(Boolean) || cs(c.n).mn.some(Boolean) || cs(c.n).change));
       if (hasData && !(await askReplace())) { toast("Laden abgebrochen"); return; }
       state.name = d.name || state.name || ""; state.final = d.final || "";
       ALL_CATS.forEach(c => {
         const src = d.cats[c.n] || {};
-        state.cats[c.n] = { m: c.m.map((_, i) => (src.m || [])[i] || ""), note: src.note || "", change: src.change || "" };
+        state.cats[c.n] = { m: c.m.map((_, i) => (src.m || [])[i] || ""), mn: c.m.map((_, i) => (src.mn || [])[i] || ""), change: src.change || "" };
       });
       save(); refreshAll();
       nameIn.value = state.name;

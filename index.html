@@ -241,7 +241,8 @@
   button.mk:hover { background: var(--accent-soft); }
   button.mk[aria-expanded="true"] { background: #0b2f5b; color: #fff; }
   .mnote { grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
-  .mnote > div { overflow: hidden; min-height: 0; opacity: 0; transition: opacity .3s ease; }
+  /* Innenabstand im abschneidenden Rahmen, damit Fokus- und Pflichtrahmen des Felds nicht gekappt werden; negativer Rand gleicht die Lage aus */
+  .mnote > div { overflow: hidden; min-height: 0; opacity: 0; transition: opacity .3s ease; padding: 0 5px 5px; margin: 0 -5px; }
   .mnote.open { grid-template-rows: 1fr; }
   .mnote.open > div { opacity: 1; }
   .mnote .mn-in { padding: 0.55rem 0.2rem 0.3rem 0; }
@@ -264,7 +265,7 @@
 
   .mchg { grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
   .mchg.open { grid-template-rows: 1fr; }
-  .mchg > div { overflow: hidden; min-height: 0; }
+  .mchg > div { overflow: hidden; min-height: 0; padding: 0 3px 3px; margin: 0 -3px; }
   .chg-in { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.55rem; padding: 0.45rem 0.7rem; background: #fdf3e1; border: 1px solid #e8c88a; border-radius: 6px; font-size: 0.9rem; }
   .chg-t { flex-basis: 100%; font-weight: 600; }
   .chg-q { flex-basis: 100%; margin: 0; padding: 0.35rem 0.6rem; background: #fff; border-left: 3px solid #d9a441; border-radius: 4px;

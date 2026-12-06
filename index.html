@@ -290,15 +290,17 @@
   .iv-preinfo { font-size: 0.92rem; color: var(--muted); }
   .iv-filter { display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
   .iv-filter button[aria-pressed="true"] { background: #0b2f5b; border-color: #0b2f5b; color: #fff; }
-  .iv-row { display: grid; grid-template-columns: 2rem minmax(0, 1.25fr) 10.5rem 17rem minmax(0, 1fr) 2.2rem; gap: 0.9rem; align-items: start; padding: 0.7rem 0.9rem; }
+  .iv-row { display: grid; grid-template-columns: 2rem minmax(0, 1.25fr) 10.5rem 17rem minmax(0, 1fr) 2.6rem; gap: 0.9rem; align-items: start; padding: 0.7rem 0.9rem; }
   .iv-legend { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-top: 0; padding-bottom: 0.3rem; }
   .iv-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 0.5rem; }
   .iv-item[hidden] { display: none; }
   .iv-row.changed { background: #fdf6e7; border-radius: var(--radius); }
   .iv-num { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
   .iv-name { display: flex; align-items: flex-start; gap: 0.35rem; font-weight: 650; line-height: 1.35; }
-  .iv-toggle { flex: none; border: 0; background: transparent; padding: 0 0.2rem; font-size: 0.95rem; color: var(--accent); line-height: 1.4; }
-  .iv-short { font-size: 0.88rem; color: var(--muted); margin-top: 0.2rem; padding-left: 1.45rem; }
+  .iv-toggle { margin: 0.45rem 0 0; padding: 0.25rem 0.7rem; font-size: 0.84rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid #b9cfe0; border-radius: 999px; }
+  .iv-toggle:hover { background: #d9e7f2; border-color: var(--accent); }
+  .iv-toggle[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .iv-short { font-size: 0.88rem; color: var(--muted); margin-top: 0.2rem; }
   .iv-pre .chip { margin-bottom: 0.25rem; }
   .iv-cnt { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
   .iv-hasnote { color: var(--accent); font-weight: 600; }
@@ -306,9 +308,15 @@
   .iv-btns .opt { font-size: 0.78rem; padding: 0.25rem 0.3rem; }
   .iv-chg { font-size: 0.78rem; color: #8a5a10; font-weight: 600; margin-top: 0.3rem; }
   textarea.iv-note { min-height: 34px; height: 34px; resize: none; overflow: hidden; padding: 0.35rem 0.5rem; font-size: 0.9rem; line-height: 1.4; }
+  .iv-marks { display: flex; flex-direction: column; gap: 0.35rem; }
+  .iv-flag { border: 1px solid var(--line); background: #fff; color: #c5c9ce; font-size: 1.05rem; line-height: 1; padding: 0.3rem 0.4rem; border-radius: 6px; }
+  .iv-flag[aria-pressed="true"] { color: #fff; background: #c0262d; border-color: #c0262d; }
+  .iv-row.flagged { box-shadow: inset 4px 0 0 #c0262d; border-radius: var(--radius); }
+  .iv-fc { font-weight: 400; opacity: 0.8; }
+  .iv-filter { flex-wrap: wrap; }
   .iv-star { border: 1px solid var(--line); background: #fff; color: #c5c9ce; font-size: 1.15rem; line-height: 1; padding: 0.3rem 0.4rem; border-radius: 6px; }
   .iv-star[aria-pressed="true"] { color: #c9a227; border-color: #c9a227; background: #fbf3d5; }
-  .iv-det { padding: 0.1rem 0.9rem 0.8rem calc(0.9rem + 2rem + 0.9rem + 1.45rem); border-top: 1px dashed var(--line); }
+  .iv-det { padding: 0.1rem 0.9rem 0.8rem calc(0.9rem + 2rem + 0.9rem); border-top: 1px dashed var(--line); }
   .iv-det[hidden] { display: none; }
   .iv-m { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid #f0f0ec; font-size: 0.88rem; }
   .iv-mname { flex: 1; min-width: 14rem; }
@@ -319,7 +327,7 @@
     .iv-legend { display: none; }
     .iv-row { grid-template-columns: 2rem minmax(0, 1fr) 2.2rem; }
     .iv-row > .iv-pre, .iv-row > .iv-now, .iv-row > .iv-note { grid-column: 2 / 3; }
-    .iv-row > .iv-star { grid-column: 3; grid-row: 1; }
+    .iv-row > .iv-marks { grid-column: 3; grid-row: 1; }
     .iv-det { padding-left: 0.9rem; }
   }
 
@@ -1600,17 +1608,20 @@ function setupNavHighlight() {
    ========================================================================== */
 const IV_KEY = "geo-framework-interview-v4";
 const IV_LABEL = { ok: "übertragbar", part: "teilweise", no: "nicht übertragbar", na: "nicht beurteilbar" };
-let iv = { id: "", date: "", pre: null, cats: {}, final: "", filter: "all" };
+let iv = { id: "", date: "", pre: null, cats: {}, final: "", filters: [] };
 
-function ivLoad() { try { const raw = localStorage.getItem(IV_KEY); if (raw) iv = Object.assign(iv, JSON.parse(raw)); } catch (e) {} }
+function ivLoad() { try { const raw = localStorage.getItem(IV_KEY); if (raw) iv = Object.assign(iv, JSON.parse(raw)); } catch (e) {} if (!Array.isArray(iv.filters)) iv.filters = []; }
 function ivSave() { try { localStorage.setItem(IV_KEY, JSON.stringify(iv)); } catch (e) {} ivProgress(); }
-const ivc = n => iv.cats[n] || (iv.cats[n] = { r: "", note: "", prio: false });
+const ivc = n => iv.cats[n] || (iv.cats[n] = { r: "", note: "", prio: false, flag: false });
 const preCat = n => (iv.pre && iv.pre.cats && iv.pre.cats[n]) || {};
 const preAgg = n => iv.pre ? aggregate(preCat(n).m || []) : "";
 const preNotes = n => (preCat(n).mn || []).filter(t => (t || "").trim()).length + ((preCat(n).change || "").trim() ? 1 : 0) + ((preCat(n).note || "").trim() ? 1 : 0);
 const ivChanged = n => !!iv.pre && ivc(n).r !== preAgg(n);
-/* Zu besprechen: kritische Vorab-Bewertung oder Bemerkungen; ohne Vorab-Antworten alles */
-const toDiscuss = n => !iv.pre || ["part", "no"].includes(preAgg(n)) || preNotes(n) > 0 || ivChanged(n);
+/* Filter: nach Vorab-Bewertung (ohne Vorab-Datei nach Interview-Bewertung); "flag" = vom Interviewer markiert; mehrere Filter = ODER */
+const FILTERS = [["", "noch nicht bewertet"], ["ok", "übertragbar"], ["part", "teilweise"], ["no", "nicht übertragbar"], ["na", "nicht beurteilbar"], ["flag", "⚑ markiert"]];
+const filterVal = n => iv.pre ? preAgg(n) : ivc(n).r;
+const matches = (n, f) => f === "flag" ? !!ivc(n).flag : filterVal(n) === f;
+const isShown = n => !iv.filters.length || iv.filters.some(f => matches(n, f));
 
 function initInterview() {
   document.body.classList.add("interview");
@@ -1625,12 +1636,14 @@ function initInterview() {
   const head = el("div", { class: "iv-head" },
     el("div", { id: "ivPreInfo", class: "iv-preinfo" }),
     el("div", { class: "iv-filter", role: "group", "aria-label": "Filter" },
-      el("span", null, "Anzeigen:"),
-      ...[["all", "alle 27"], ["discuss", "nur zu besprechen"]].map(([k, t]) =>
-        el("button", { type: "button", "data-filter": k, onclick: () => { iv.filter = k; ivSave(); ivRender(); } }, t))));
+      el("span", { id: "ivFilterLbl" }, "Filter:"),
+      el("button", { type: "button", "data-filter": "all", onclick: () => { iv.filters = []; ivSave(); ivRender(); } }, "alle"),
+      ...FILTERS.map(([k, t]) => el("button", { type: "button", "data-filter": k, onclick: () => {
+        iv.filters = iv.filters.includes(k) ? iv.filters.filter(x => x !== k) : [...iv.filters, k]; ivSave(); ivRender(); } },
+        t, " ", el("span", { class: "iv-fc", "data-fc": k })))));
   const legend = el("div", { class: "iv-row iv-legend" },
     el("span", null, "Nr"), el("span", null, "Kategorie"), el("span", null, "Vorab"),
-    el("span", null, "Im Interview"), el("span", null, "Notiz (Stichpunkte)"), el("span", { title: "priorisiert" }, "★"));
+    el("span", null, "Im Interview"), el("span", null, "Notiz (Stichpunkte)"), el("span", { title: "markieren / priorisieren" }, "⚑ ★"));
   const list = el("div", { id: "ivList" });
   const fin = el("textarea", { id: "ivFinal", rows: "3", placeholder: "Stichpunkte: Priorisierung, fehlende Merkmale, Sonstiges" });
   fin.addEventListener("input", () => { iv.final = fin.value; ivSave(); });
@@ -1679,7 +1692,7 @@ function initInterview() {
       setTimeout(() => { reset.classList.remove("armed"); reset.textContent = "Reset"; }, 3000);
       return;
     }
-    iv = { id: "", date: today(), pre: null, cats: {}, final: "", filter: "all" };
+    iv = { id: "", date: today(), pre: null, cats: {}, final: "", filters: [] };
     ivSave(); id.value = ""; date.value = iv.date; ivRender();
     reset.classList.remove("armed"); reset.textContent = "Reset";
     toast("Interviewdaten gelöscht");
@@ -1697,19 +1710,21 @@ function ivBuildRow(c) {
   }, IV_LABEL[r.k])));
   const note = el("textarea", { rows: "1", class: "iv-note", "data-ivnote": n, placeholder: "Stichpunkte", "aria-label": "Notiz zu " + c.name });
   note.addEventListener("input", () => { ivc(n).note = note.value; ivAutoSize(note); ivSave(); });
-  const star = el("button", { type: "button", class: "iv-star", "data-ivprio": n, "aria-pressed": "false", "aria-label": "Kategorie " + n + " priorisieren",
+  const star = el("button", { type: "button", class: "iv-star", "data-ivprio": n, "aria-pressed": "false", "aria-label": "Kategorie " + n + " priorisieren", title: "priorisieren",
     onclick: () => { const s = ivc(n); s.prio = !s.prio; ivSave(); ivRenderRow(n); } }, "★");
-  const toggle = el("button", { type: "button", class: "iv-toggle", "aria-expanded": "false", "data-ivtog": n, title: "Merkmale und Bemerkungen anzeigen" }, "▸");
+  const flag = el("button", { type: "button", class: "iv-flag", "data-ivflag": n, "aria-pressed": "false", "aria-label": "Kategorie " + n + " zum Besprechen markieren", title: "zum Besprechen markieren",
+    onclick: () => { const s = ivc(n); s.flag = !s.flag; ivSave(); ivRender(); } }, "⚑");
+  const toggle = el("button", { type: "button", class: "iv-toggle", "aria-expanded": "false", "data-ivtog": n }, "▸ Merkmale & Bemerkungen");
   const row = el("div", { class: "iv-row", "data-ivrow": n },
     el("span", { class: "iv-num" }, String(n)),
     el("div", { class: "iv-cat" },
-      el("div", { class: "iv-name" }, toggle, el("span", null, c.name)),
-      el("div", { class: "iv-short" }, c.short)),
+      el("div", { class: "iv-name" }, el("span", null, c.name)),
+      el("div", { class: "iv-short" }, c.short), toggle),
     el("div", { class: "iv-pre", "data-ivpre": n }),
     el("div", { class: "iv-now" }, btns, el("div", { class: "iv-chg", "data-ivchg": n })),
-    note, star);
+    note, el("div", { class: "iv-marks" }, flag, star));
   const det = el("div", { class: "iv-det", "data-ivdet": n, hidden: "" });
-  const open = () => { const o = det.hidden; det.hidden = !o; toggle.setAttribute("aria-expanded", String(o)); toggle.textContent = o ? "▾" : "▸"; };
+  const open = () => { const o = det.hidden; det.hidden = !o; toggle.setAttribute("aria-expanded", String(o)); toggle.textContent = (o ? "▾" : "▸") + " Merkmale & Bemerkungen"; };
   toggle.addEventListener("click", open);
   return el("div", { class: "iv-item", "data-ivitem": n }, row, det);
 }
@@ -1736,6 +1751,8 @@ function ivRenderRow(n) {
   const note = document.querySelector(`[data-ivnote="${n}"]`);
   if (note.value !== s.note) { note.value = s.note; ivAutoSize(note); }
   document.querySelector(`[data-ivprio="${n}"]`).setAttribute("aria-pressed", String(!!s.prio));
+  document.querySelector(`[data-ivflag="${n}"]`).setAttribute("aria-pressed", String(!!s.flag));
+  document.querySelector(`[data-ivrow="${n}"]`).classList.toggle("flagged", !!s.flag);
   /* Details: Merkmale mit Vorab-Bewertung und Bemerkungen (nur lesen) */
   const det = document.querySelector(`[data-ivdet="${n}"]`);
   det.replaceChildren(...c.m.map(([name], i) => {
@@ -1749,20 +1766,20 @@ function ivRenderRow(n) {
   if (old) det.append(el("div", { class: "iv-mnote iv-catnote" }, el("b", null, "Begründung (Kategorie): "), old));
   if (ch) det.append(el("div", { class: "iv-mnote iv-catnote" }, el("b", null, "Änderungen oder Ergänzungen: "), ch));
   /* Filter */
-  document.querySelector(`[data-ivitem="${n}"]`).hidden = iv.filter === "discuss" && !toDiscuss(n);
+  document.querySelector(`[data-ivitem="${n}"]`).hidden = !isShown(n);
 }
 
 function ivRender() {
   ALL_CATS.forEach(c => ivRenderRow(c.n));
   const info = document.getElementById("ivPreInfo");
   info.textContent = iv.pre ? `Vorab-Antworten: ${iv.pre.name || "ohne Namen"}, Stand ${iv.pre.date || "–"}` : "Keine Vorab-Antworten geladen – Bewertung direkt im Interview (Schnellrunde).";
-  document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.filter === iv.filter)));
+  document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.filter === "all" ? !iv.filters.length : iv.filters.includes(b.dataset.filter))));
+  FILTERS.forEach(([k]) => { document.querySelector(`[data-fc="${k}"]`).textContent = "(" + ALL_CATS.filter(c => matches(c.n, k)).length + ")"; });
+  document.getElementById("ivFilterLbl").textContent = iv.pre ? "Filter nach Vorab-Bewertung:" : "Filter nach Bewertung:";
   const pf = document.getElementById("ivPreFinal");
   pf.replaceChildren();
   if (iv.pre && (iv.pre.final || "").trim()) pf.append(el("div", { class: "pre" }, el("b", null, "Vorab: "), el("div", { class: "pnote" }, iv.pre.final)));
   document.getElementById("ivFinal").value = iv.final || "";
-  const shown = ALL_CATS.filter(c => !(iv.filter === "discuss" && !toDiscuss(c.n))).length;
-  document.getElementById("ivList").dataset.shown = shown;
   ivProgress();
 }
 
@@ -1770,8 +1787,8 @@ function ivProgress() {
   const rated = ALL_CATS.filter(c => ivc(c.n).r).length;
   const changed = ALL_CATS.filter(c => ivChanged(c.n)).length;
   const prio = ALL_CATS.filter(c => ivc(c.n).prio).length;
-  const disc = iv.pre ? ` · ${ALL_CATS.filter(c => toDiscuss(c.n)).length} zu besprechen` : "";
-  document.getElementById("progress").textContent = `${rated}/27 bewertet · ${changed} geändert · ${prio} priorisiert${disc}`;
+  const flags = ALL_CATS.filter(c => ivc(c.n).flag).length;
+  document.getElementById("progress").textContent = `${rated}/27 bewertet · ${changed} geändert · ${flags} markiert · ${prio} priorisiert`;
 }
 function ivAutoSize(t) { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 2, 34) + "px"; }
 const ivFile = () => `GEO-Interview_${safeName(iv.id) || "ohne-Kennung"}_${iv.date || "ohne-Datum"}`;
@@ -1783,10 +1800,10 @@ function ivMarkdown2() {
     `- Kennung: ${iv.id || "–"}`, `- Datum: ${iv.date || "–"}`,
     `- Vorab-Antworten: ${iv.pre ? `${iv.pre.name || "ohne Namen"}, Stand ${iv.pre.date || "–"}` : "keine"}`, "",
     "## Kategorien", "",
-    "| Nr | Kategorie | Vorab | Interview | Geändert | Priorisiert | Notiz |", "|---|---|---|---|---|---|---|"];
+    "| Nr | Kategorie | Vorab | Interview | Geändert | Markiert | Priorisiert | Notiz |", "|---|---|---|---|---|---|---|---|"];
   ALL_CATS.forEach(c => {
     const s = ivc(c.n), pa = preAgg(c.n);
-    L.push(`| ${c.n} | ${c.name} | ${iv.pre ? (pa ? IV_LABEL[pa] : "nicht bewertet") : "–"} | ${s.r ? IV_LABEL[s.r] : "–"} | ${ivChanged(c.n) ? "ja" : ""} | ${s.prio ? "ja" : ""} | ${e(s.note)} |`);
+    L.push(`| ${c.n} | ${c.name} | ${iv.pre ? (pa ? IV_LABEL[pa] : "nicht bewertet") : "–"} | ${s.r ? IV_LABEL[s.r] : "–"} | ${ivChanged(c.n) ? "ja" : ""} | ${s.flag ? "ja" : ""} | ${s.prio ? "ja" : ""} | ${e(s.note)} |`);
   });
   if (iv.pre) {
     L.push("", "## Vorab-Bewertung je Merkmal", "", "| Nr | Merkmal | Vorab | Bemerkung |", "|---|---|---|---|");
@@ -1802,15 +1819,15 @@ function ivMarkdown2() {
 }
 function ivCsv2() {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const rows = [["Kennung", "Datum", "Ebene", "Nr", "Bereich", "Kategorie", "Merkmal", "Vorab", "Interview", "Geändert", "Priorisiert", "Notiz Interview", "Bemerkung vorab"]];
+  const rows = [["Kennung", "Datum", "Ebene", "Nr", "Bereich", "Kategorie", "Merkmal", "Vorab", "Interview", "Geändert", "Markiert", "Priorisiert", "Notiz Interview", "Bemerkung vorab"]];
   AREAS.forEach(a => a.groups.forEach(g => g.cats.forEach(c => {
     const s = ivc(c.n), pa = preAgg(c.n), pc = preCat(c.n);
     rows.push([iv.id, iv.date, "Kategorie", c.n, a.title, c.name, "", iv.pre ? (pa ? IV_LABEL[pa] : "nicht bewertet") : "", s.r ? IV_LABEL[s.r] : "",
-      ivChanged(c.n) ? "ja" : "", s.prio ? "ja" : "", s.note, pc.change || ""]);
+      ivChanged(c.n) ? "ja" : "", s.flag ? "ja" : "", s.prio ? "ja" : "", s.note, pc.change || ""]);
     if (iv.pre) c.m.forEach(([name], i) => rows.push([iv.id, iv.date, "Merkmal", `${c.n}.${i + 1}`, a.title, c.name, name,
-      (pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "", "", "", "", "", (pc.mn || [])[i] || ""]));
+      (pc.m || [])[i] ? IV_LABEL[pc.m[i]] : "", "", "", "", "", "", (pc.mn || [])[i] || ""]));
   })));
-  rows.push([iv.id, iv.date, "Abschluss", "", "", "", "", "", "", "", "", iv.final || "", iv.pre ? iv.pre.final || "" : ""]);
+  rows.push([iv.id, iv.date, "Abschluss", "", "", "", "", "", "", "", "", "", iv.final || "", iv.pre ? iv.pre.final || "" : ""]);
   return "﻿" + rows.map(r => r.map(q).join(";")).join("\r\n");
 }
 

@@ -452,7 +452,7 @@
           </li>
           <li>Je Kategorie: Notizfeld, falls Sie etwas ändern, weglassen oder ergänzen würden (optional)</li>
           <li>Je nach Browsereinstellung können Ihre Daten beim Schließen des Browsers verloren gehen. Speichern Sie vor jeder Pause über „Antworten speichern“ eine Datei. Später laden Sie sie mit „Zwischenstand laden“ (Download-Ordner) wieder.</li>
-          <li>Zum Schluss: „Antworten speichern“ und die Datei vor dem Interview per Mail an mich</li>
+          <li>Zum Schluss: „Antworten speichern“ und <strong>die Datei vor dem Interview per Mail an mich</strong></li>
         </ul>
       </div>
     </div>
@@ -1215,7 +1215,9 @@ function build() {
       el("h2", null, "Weitere Anmerkungen und Antworten senden"),
       el("p", null, "Fehlen aus Ihrer Sicht wichtige Merkmale oder Rahmenbedingungen? (optional)"), fin,
       el("div", { class: "row" }, el("label", { class: "inline" }, "Name", nameIn)),
-      el("p", { style: "margin-top:0.8rem" }, "Bitte speichern Sie Ihre Antworten und senden Sie mir die Datei per Mail. Alternativ können Sie die Antworten kopieren und in die Mail einfügen. Zusätzlich können Sie Ihre Antworten als PDF speichern und mir zusenden. Dies dient einer übersichtlichen Dokumentation und kann im Interview hilfreich sein. Vielen Dank für Ihre Unterstützung!"),
+      el("p", { style: "margin-top:0.8rem" },
+        el("strong", null, "Bitte speichern Sie Ihre Antworten und senden Sie mir die Datei per Mail."),
+        " Alternativ können Sie die Antworten kopieren und in die Mail einfügen. Zusätzlich können Sie Ihre Antworten als PDF speichern und mir zusenden. Dies dient einer übersichtlichen Dokumentation und kann im Interview hilfreich sein. Vielen Dank für Ihre Unterstützung!"),
       el("div", { class: "row" },
         el("button", { type: "button", class: "primary", "data-act": "download" }, "Antworten speichern"),
         el("button", { type: "button", "data-act": "copy" }, "Antworten kopieren"),

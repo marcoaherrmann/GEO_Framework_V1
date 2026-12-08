@@ -413,7 +413,6 @@
     <span class="spacer"></span>
     <button type="button" class="ex-only" data-act="upload">Zwischenstand laden</button>
     <button type="button" class="ex-only" data-act="copy">Antworten kopieren</button>
-    <button type="button" class="ex-only" data-act="pdf">Als PDF speichern / drucken</button>
     <button type="button" class="ex-only primary" data-act="download">Antworten speichern</button>
     <input type="file" id="exFile" accept=".txt,.md,text/plain" hidden="">
     <button type="button" class="iv-only" id="btnImport">Vorab laden</button>
@@ -1217,11 +1216,10 @@ function build() {
       el("div", { class: "row" }, el("label", { class: "inline" }, "Name", nameIn)),
       el("p", { style: "margin-top:0.8rem" },
         el("strong", null, "Bitte speichern Sie Ihre Antworten und senden Sie mir die Datei per Mail."),
-        " Alternativ können Sie die Antworten kopieren und in die Mail einfügen. Zusätzlich können Sie Ihre Antworten als PDF speichern und mir zusenden. Dies dient einer übersichtlichen Dokumentation und kann im Interview hilfreich sein. Vielen Dank für Ihre Unterstützung!"),
+        " Alternativ können Sie die Antworten kopieren und in die Mail einfügen. Vielen Dank für Ihre Unterstützung!"),
       el("div", { class: "row" },
         el("button", { type: "button", class: "primary", "data-act": "download" }, "Antworten speichern"),
         el("button", { type: "button", "data-act": "copy" }, "Antworten kopieren"),
-        el("button", { type: "button", "data-act": "pdf" }, "Als PDF speichern / drucken"),
         el("button", { type: "button", "data-act": "upload" }, "Zwischenstand laden"))));
   }
 }
